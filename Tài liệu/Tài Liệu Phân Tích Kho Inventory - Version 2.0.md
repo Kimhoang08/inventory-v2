@@ -207,10 +207,37 @@ Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt đ�
 
 
 
-#### **C. Quản lý Giỏ hàng B2B**
-* Lưu trữ `localStorage` vĩnh viễn, F5 không mất.
-* Bảo lưu toàn bộ mức chiết khấu D% và giá thực nhận đã tùy chỉnh từ trang chi tiết.
-* Tích chọn thanh toán gộp, chỉnh sửa số lượng, kiểm tra giới hạn Allotment tồn kho.
+#### **C. Giỏ hàng đặt vé (viewBookingCart)**
+
+**1. Mục đích**
+Không gian lưu trữ tạm thời cho phép Đại lý gom các gói vé đã cấu hình, chỉnh sửa ngày sử dụng, điều chỉnh số lượng/chiết khấu và thanh toán; thực thi nghiêm ngặt quy tắc thanh toán đơn lẻ theo từng Site thuộc từng Tập đoàn.
+
+**2. Bảng đặc tả trường dữ liệu**
+
+| Tên trường dữ liệu | Kiểu dữ liệu | Bắt buộc | Ràng buộc / Mặc định | Mô tả |
+| :--- | :--- | :---: | :--- | :--- |
+| **Mã mục giỏ hàng** | String (UUID) | Tự động | Unique cho từng mục trong giỏ | Định danh duy nhất của gói vé trong giỏ. |
+| **Thông tin KDL & Tập đoàn** | Object | Có | Tên Site, Tên Tập đoàn (Sun, Vin...) | Điểm đến và đơn vị quản lý KDL. |
+| **Thông tin gói vé & Thuộc tính** | Object | Có | Gói vé kèm thuộc tính động đã chọn | Chi tiết dịch vụ đặt trước. |
+| **Ngày sử dụng đã lưu** | Date (ISO) | Có | Định dạng: `YYYY-MM-DD` | Ngày đi tour/sử dụng dịch vụ của gói vé. |
+| **Bảng kê chi tiết Pax** | Array | Có | Gồm mảng: `[Đối tượng, Số lượng, Đơn giá, Chiết khấu]` | Chi tiết số lượng và giá từng loại khách. |
+| **Mức chiết khấu bảo lưu** | Percentage | Có | Giữ nguyên từ trang Chi tiết đặt vé | % giảm giá đại lý đã cấu hình trước đó. |
+| **Tổng tiền mục vé** | Currency (VND) | Tự động | ∑(Số lượng × Đơn giá khách) | Thành tiền của từng dòng vé trong giỏ. |
+| **Tổng thanh toán giỏ hàng** | Currency (VND) | Tự động | ∑ Tổng tiền mục vé | Tổng số tiền cần thanh toán của các mục vé được chọn. |
+| **Modal Đổi ngày sử dụng** | Popup Modal | Tùy chọn | Chọn ngày mới cho dòng vé | Cập nhật lại ngày sử dụng vé trực tiếp trong giỏ. |
+| **Modal Xác nhận xóa vé** | Popup Modal | Tùy chọn | Cảnh báo khi bấm icon Thùng rác | Hỏi xác nhận trước khi xóa vĩnh viễn dòng vé khỏi giỏ. |
+
+**3. Quy tắc nghiệp vụ Giỏ hàng (Business Rules)**
+* **BR-CART-01 (Lưu trữ bền vững không mất dữ liệu - Storage Persistence)**: Toàn bộ danh sách giỏ hàng được đồng bộ liên tục vào `localStorage['inventory_cart_v2']` và CSDL Backend. Khi người dùng F5 hoặc tải lại trình duyệt, toàn bộ số lượng vé, ngày sử dụng và mức chiết khấu phải được bảo lưu 100%, không bị reset về 0.
+* **BR-CART-02 (Bảo lưu nguyên vẹn Chiết khấu khách)**: Mức chiết khấu % đã cấu hình tại trang Chi tiết đặt vé phải được giữ nguyên khi đưa vào giỏ hàng. Hệ thống không được tự ý xóa chiết khấu hoặc trả về giá niêm yết ban đầu.
+* **BR-CART-03 (Logic đổi ngày trong giỏ - modalCartDatePicker)**: Cho phép đại lý đổi ngày sử dụng vé trực tiếp trong giỏ. Hệ thống tự động kiểm tra Allotment của ngày mới trước khi cập nhật.
+* **BR-CART-04 (QUY TẮC THANH TOÁN ĐƠN LẺ: 1 SITE THUỘC 1 TẬP ĐOÀN CÙNG 1 LÚC)**:
+  * Hệ thống TUYỆT ĐỐI KHÔNG CHO PHÉP thanh toán các gói vé thuộc 2 site khác nhau hoặc thuộc các tập đoàn khác nhau cùng một lúc.
+  * Mỗi lần Checkout chỉ cho phép thanh toán cho 01 Site duy nhất thuộc 01 Tập đoàn duy nhất (Ví dụ: Chỉ thanh toán riêng vé thuộc Sun World Ba Na Hills, hoặc chỉ thanh toán riêng vé thuộc VinWonders Phú Quốc).
+  * Nếu trong giỏ hàng có vé của nhiều Site hoặc nhiều Tập đoàn khác nhau, hệ thống yêu cầu đại lý tích chọn thanh toán theo từng Site riêng biệt hoặc tự động chia tách thành các đợt thanh toán độc lập.
+* **BR-CART-05 (Hiển thị chiết khấu & giá thực nhận trên từng dòng đối tượng)**: Khi đại lý có áp dụng chiết khấu cho khách, bên dưới đơn giá niêm yết gạch ngang (VD: 650.000 đ/vé) sẽ hiển thị ngay giá thực nhận (VD: 646.000 đ/vé) kèm nhãn số tiền giảm (Giảm: 4.000 đ/vé). Trường hợp áp nguyên giá niêm yết (không giảm giá) thì dòng giảm giá tự động ẩn đi cho gọn.
+* **BR-CART-06 (Bảng Tóm tắt đặt vé - Layout 2 cột)**: Bổ sung bảng TÓM TẮT ĐẶT VÉ nằm kế bên phải (Layout 2 cột trên Desktop). Hiển thị khung thông tin điểm đến & ngày sử dụng đang được tick chọn (VD: Sun World Ba Na Hills • Ngày sử dụng: 17/12/2026); liệt kê đầy đủ các chỉ số tài chính: Số vé đã chọn, Tổng giá niêm yết, Tổng giảm giá (cho khách), Giá bán thu khách, Lợi nhuận dự kiến, và Cần thanh toán (Net) cùng nút Tiến hành đặt vé (X vé) >.
+* **BR-CART-07 (Ràng buộc sàn giá B2B - Price Floor Check)**: Bắt buộc Giá bán thu khách ≥ Giá vốn Net đối tác. Nếu phát hiện giá bán thấp hơn giá vốn Net, hệ thống hiển thị cảnh báo đỏ và chặn không cho tiến hành thanh toán.
 
 #### **D. Xác nhận đơn hàng & Cổng thanh toán**
 * Bảng màu Monochrome + Brand Accent (`#F8FAFC` nền, card trắng viền `#E2E8F0`, điểm nhấn cam `#F25C22`).

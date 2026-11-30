@@ -42,7 +42,7 @@ function renderSharedShell(config = {}) {
   const pageTitle = config.pageTitle || 'Khám phá Việt Nam';
   const showGlobalHeader = config.showGlobalHeader !== false;
   const hasBottomBar = config.hasBottomBar !== false;
-  const hideFloatingCart = !!config.hideFloatingCart || activePage === 'customer-qr' || (typeof window !== 'undefined' && window.location.pathname.includes('customer-qr'));
+  const hideFloatingCart = !!config.hideFloatingCart || activePage === 'cart' || activePage === 'customer-qr' || (typeof window !== 'undefined' && (window.location.pathname.includes('cart') || window.location.pathname.includes('customer-qr')));
 
   isSidebarExpanded = (typeof TecheraDB !== 'undefined') ? TecheraDB.isSidebarExpanded() : true;
 
@@ -424,10 +424,11 @@ function renderSharedShell(config = {}) {
         </button>
       </div>
 
+      ${activePage !== 'cart' ? `
       <a href="cart.html" id="btnDesktopFloatingCart" title="Mở giỏ hàng" class="relative w-12 h-12 rounded-full bg-white hover:bg-orange-50 text-brand-600 border border-brand-200 shadow-xl hidden lg:flex items-center justify-center transition-all cursor-pointer">
         <i class="fa-solid fa-cart-shopping text-base"></i>
         <span id="desktopFloatingCartBadge" class="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full bg-brand-500 text-white text-[10px] font-black flex items-center justify-center ring-2 ring-white shadow-xs">0</span>
-      </a>
+      </a>` : ''}
 
       <button type="button" id="btnFloatingSpeedDial" onclick="toggleFloatingSpeedDial()" title="Tiện ích nhanh" class="relative w-12 h-12 rounded-full bg-brand-500 hover:bg-brand-600 text-white shadow-xl shadow-brand-500/30 hidden lg:flex items-center justify-center transition-all cursor-pointer">
         <i id="iconFloatingSettingGear" class="fa-solid fa-gear text-lg transition-transform duration-200"></i>

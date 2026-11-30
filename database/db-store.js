@@ -48,10 +48,70 @@
       ? destinationsDatabase.find(d => d.id === 'sunworld-bana')
       : null;
 
-    const dateVin = { day: 21, month: 11, year: 2026, dayName: computeDayName(21, 11, 2026) };
-    const dateSun = { day: 22, month: 11, year: 2026, dayName: computeDayName(22, 11, 2026) };
+    const dateVin = { day: 21, month: 12, year: 2026, dayName: 'Thứ Hai' };
+    const dateSun = { day: 17, month: 12, year: 2026, dayName: 'Thứ Năm' };
 
     return [
+      {
+        cartItemId: 'cart-demo-sun-1',
+        destId: 'sunworld-bana',
+        destName: sunDest ? sunDest.name : 'Sun World Ba Na Hills',
+        destImage: sunDest ? sunDest.imageUrl : 'assets/images/destinations/sunworld-bana.jpg',
+        supplierId: 'partner',
+        supplierName: 'Tập đoàn Sun World',
+        pkgId: 11,
+        pkgTitle: 'VÉ CÁP TREO SUN WORLD BÀ NÀ HILLS & BUFFET',
+        serviceGroupLabel: 'Vé cáp treo + Buffet',
+        marketLabel: 'Địa phương',
+        category: 'combo',
+        hasDiningConfig: true,
+        selectedRestaurantId: 'arapang',
+        selectedTimeSlotId: 'arapang-s1',
+        diningText: 'Nhà hàng Arapang • 11:00 - 12:30',
+        tierKey: 'adult',
+        tierLabel: 'Người lớn',
+        tierCondition: '140cm trở lên',
+        usageDate: dateSun,
+        baseWeekdayListed: 650000,
+        baseWeekdayNet: 605000,
+        baseWeekdaySelling: 646000,
+        listedPrice: 650000,
+        netPrice: 605000,
+        sellingPrice: 646000,
+        qty: 3,
+        stockLimit: 18,
+        checked: true
+      },
+      {
+        cartItemId: 'cart-demo-sun-2',
+        destId: 'sunworld-bana',
+        destName: sunDest ? sunDest.name : 'Sun World Ba Na Hills',
+        destImage: sunDest ? sunDest.imageUrl : 'assets/images/destinations/sunworld-bana.jpg',
+        supplierId: 'partner',
+        supplierName: 'Tập đoàn Sun World',
+        pkgId: 11,
+        pkgTitle: 'VÉ CÁP TREO SUN WORLD BÀ NÀ HILLS & BUFFET',
+        serviceGroupLabel: 'Vé cáp treo + Buffet',
+        marketLabel: 'Địa phương',
+        category: 'combo',
+        hasDiningConfig: true,
+        selectedRestaurantId: 'arapang',
+        selectedTimeSlotId: 'arapang-s1',
+        diningText: 'Nhà hàng Arapang • 11:00 - 12:30',
+        tierKey: 'child',
+        tierLabel: 'Trẻ em',
+        tierCondition: '100cm - 139cm',
+        usageDate: dateSun,
+        baseWeekdayListed: 550000,
+        baseWeekdayNet: 505000,
+        baseWeekdaySelling: 550000,
+        listedPrice: 550000,
+        netPrice: 505000,
+        sellingPrice: 550000,
+        qty: 1,
+        stockLimit: 18,
+        checked: true
+      },
       {
         cartItemId: 'cart-demo-vin-1',
         destId: 'vinwonders-nhatrang',
@@ -80,37 +140,7 @@
         sellingPrice: 1000000,
         qty: 2,
         stockLimit: 15,
-        checked: true
-      },
-      {
-        cartItemId: 'cart-demo-sun-1',
-        destId: 'sunworld-bana',
-        destName: sunDest ? sunDest.name : 'Sun World Ba Na Hills',
-        destImage: sunDest ? sunDest.imageUrl : 'assets/images/destinations/sunworld-bana.jpg',
-        supplierId: 'partner',
-        supplierName: 'Tập đoàn Sun World',
-        pkgId: 11,
-        pkgTitle: 'VÉ CÁP TREO SUN WORLD BÀ NÀ HILLS & BUFFET',
-        serviceGroupLabel: 'Vé cáp treo + Buffet',
-        marketLabel: 'Địa phương',
-        category: 'combo',
-        hasDiningConfig: true,
-        selectedRestaurantId: 'arapang',
-        selectedTimeSlotId: 'arapang-s1',
-        diningText: 'Nhà hàng Arapang • 11:00 - 12:30',
-        tierKey: 'adult',
-        tierLabel: 'Người lớn',
-        tierCondition: '140cm trở lên',
-        usageDate: dateSun,
-        baseWeekdayListed: 1157000,
-        baseWeekdayNet: 907000,
-        baseWeekdaySelling: 1032000,
-        listedPrice: 1250000,
-        netPrice: 980000,
-        sellingPrice: 1115000,
-        qty: 2,
-        stockLimit: 18,
-        checked: true
+        checked: false
       }
     ];
   }
