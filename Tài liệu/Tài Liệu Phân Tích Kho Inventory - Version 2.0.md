@@ -193,34 +193,19 @@ Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt đ�
 * *Thẻ Khu du lịch*: Ảnh đại diện 16:9, logo thương hiệu, tên KDL, địa điểm, Mức giá "Từ {Giá Net} đ", Giá niêm yết gạch ngang, Tỷ lệ hoa hồng % và nút "Đặt vé ngay".
 
 #### **B. Chi tiết đặt vé & Cấu hình chiết khấu**
-* *Nhà cung cấp*: Cho phép chọn `Kho nội bộ Techera` (giá Net thấp hơn 2-4%, ưu tiên xuất vé) hoặc `Đối tác KDL` (API trực tiếp Tập đoàn).
-* *Ngày sử dụng & Chính sách phụ thu (Date Price Policy)*:
-  * Bấm vào tiêu đề tháng mở Popover bánh xe 2 cột (Month & Year picker) chọn nhanh.
-  * *Ngày thường*: Multiplier = 1.0.
-  * *Cuối tuần (T7, CN)*: Phụ thu +8% (Multiplier = 1.08).
-  * *Ngày Lễ Tết (20/11, 24/12...)*: Phụ thu +15% (Multiplier = 1.15).
-  * *Ngày cấm đặt*: Ngày 25 hàng tháng khóa đặt vé do KDL bảo trì.
-* *Cấu trúc 4 Tiers Gói dịch vụ*:
-  * **Tier 1 (Nhóm DV)**: Vé cáp treo (`entrance`), Combo Cáp & Buffet (`combo-buffet`), Chỉ Buffet (`buffet-only`).
-  * **Tier 2 (Thị trường)**: Địa phương (`local`), Ngoại tỉnh/Toàn quốc (`domestic`), Quốc tế (`international`).
-  * **Tier 3 (Gói vé)**: Danh sách gói vé, Allotment tồn kho, nút `[Đổi]`.
-  * **Tier 4 (Dining)**: Chọn Nhà hàng Buffet (Four Seasons, Beer Plaza...) và Khung giờ ăn (11:00-12:30, 12:30-14:00, 14:00-15:30).
-* *Thẻ đối tượng vé 3 hàng tinh gọn*:
-  * **Hàng 1 (Cố định không đổi)**:
-    * Trái: Tên đối tượng vé + Điều kiện chiều cao/độ tuổi.
-    * Phải: Thẻ Giá Net đậm đen `<div class="text-xs font-bold text-[#0F172A]">${formatMoney(config.netPrice)} đ</div>` và Giá niêm yết gạch ngang bên dưới. **Tuyệt đối không đổi khi chỉnh chiết khấu**.
-  * **Hàng 2 (Số lượng & Giá bán khách)**:
-    * Trái: Nút `[-]`, ô số lượng, nút `[+]` viền cam 24x24px.
-    * Phải: Nhãn `GIÁ THỰC NHẬN / VÉ` + nút `[Áp niêm yết]` (button tương tác reset riêng dòng đó về giá niêm yết) + Ô nhập giá bán khách.
-  * **Hàng 3**: Badge `Giảm: {Tiền giảm} đ/vé` và `Thành tiền: {Số lượng × Giá thực nhận} đ`.
-* *Thuật toán Chiết khấu Hoa hồng Đại lý*:
-  ```
-Biên hoa hồng Đại lý = Giá niêm yết - Giá vốn Net
-Tiền giảm cho khách = Floor((Biên hoa hồng * Tỷ lệ chiết khấu D%) / 1000) * 1000 (Làm tròn xuống bội số 1.000 đ)
-Giá thực nhận / vé = Giá niêm yết - Tiền giảm cho khách
-```
-  * **Ràng buộc sàn (Price Floor)**: Bắt buộc Giá thực nhận / vé >= Giá vốn Net. Nếu nhập thấp hơn giá Net, hệ thống hiển thị cảnh báo đỏ và chặn thanh toán.
-* *Hành động*: Nút "Lưu đơn nháp" (lưu vào CSDL với trạng thái Draft), "Thêm vào giỏ hàng" (Fly-to-cart animation), "TIẾP TỤC THANH TOÁN".
+* **Nhà cung cấp**: Cho phép chọn `Kho nội bộ Techera` hoặc `Đối tác KDL` (kết nối API trực tiếp Tập đoàn).
+* **Ngày sử dụng**: Date picker chọn ngày sử dụng dịch vụ (kèm chính sách phụ thu linh hoạt theo ngày thường, cuối tuần, lễ tết).
+* **Gói dịch vụ & Thuộc tính**: Cho phép lựa chọn phân tầng các nhóm dịch vụ, thị trường và các thuộc tính động cấu hình theo từng gói vé (như nhà hàng buffet, khung giờ ăn, tuyến dịch vụ...).
+* **Thẻ đối tượng vé**:
+  * *Đơn giá gốc*: Hiển thị cố định Giá vốn Net và Giá niêm yết gạch ngang (không thay đổi khi điều chỉnh chiết khấu).
+  * *Số lượng & Giá bán khách*: Bộ nút tăng/giảm số lượng; ô nhập Giá thực nhận / vé (giá bán ra cho khách) đi kèm nút tương tác `[Áp niêm yết]` để reset nhanh về giá niêm yết.
+  * *Tự động tính toán*: Tự động hiển thị mức giảm trừ/vé và thành tiền theo số lượng đặt mua.
+* **Chiết khấu hoa hồng đại lý**:
+  * Đại lý tùy chỉnh tỷ lệ chiết khấu $D\%$ trích từ hoa hồng ($\text{Giá niêm yết} - \text{Giá vốn Net}$), làm tròn xuống bội số 1.000 đ.
+  * *Ràng buộc sàn (Price Floor)*: Bắt buộc $\text{Giá thực nhận / vé} \ge \text{Giá vốn Net}$ (chặn bán lỗ/bán phá giá).
+* **Hành động**: Hỗ trợ "Lưu đơn nháp" (lưu trạng thái Draft), "Thêm vào giỏ hàng" và "Tiếp tục thanh toán".
+
+
 
 #### **C. Quản lý Giỏ hàng B2B**
 * Lưu trữ `localStorage` vĩnh viễn, F5 không mất.
