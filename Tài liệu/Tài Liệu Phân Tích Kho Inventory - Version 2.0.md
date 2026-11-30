@@ -18,80 +18,71 @@
 
 # **2. PHẠM VI DỰ ÁN**
 
-## **2.1. Trong phạm vi hệ thống (In-Scope)**
+## **2.1. Trong phạm vi**
 
-Hệ thống được tổ chức đồng bộ và chuẩn hóa theo cấu trúc cây thư mục của thanh Menu điều hướng (Sidebar Navigation) bao gồm các nhóm tính năng cốt lõi và các tính năng mở rộng:
+### **A. Nhóm tính năng cốt lõi (Core Features)**
 
-### **A. Nhóm tính năng cốt lõi (Core Features) — Liệt kê theo cấu trúc Thanh Menu**
+* **Module 1: Tổng quan**
+  * Dashboard Tổng quan
+  * Báo cáo Phân tích
+  * Báo cáo Hiệu quả Kinh doanh
 
-#### **1. Menu Tổng quan**
-* **Tổng quan**:
-  * **Dashboard Tổng quan điều hành**: Hệ thống thẻ chỉ số tăng trưởng kinh doanh (KPI Cards), biểu đồ xu hướng doanh thu đa kênh và bảng xếp hạng Top đại lý theo doanh số.
-  * **Báo cáo Phân tích chuyên sâu**: Đánh giá tỷ trọng doanh thu, chi phí, lợi nhuận gộp và sản lượng vé theo ma trận phụ thuộc đa tầng (Kênh bán, Loại hình, Nhân viên, Tập đoàn, Khu du lịch).
-  * **Báo cáo Hiệu quả kinh doanh**: Báo cáo tài chính P&L, so sánh doanh thu, chi phí giá vốn Net, lợi nhuận thuần và tỷ suất sinh lời qua các kỳ kinh doanh.
+* **Module 2: Đơn hàng**
+  * Đặt vé
+  * Danh sách đơn hàng
+  * Hóa đơn
+  * CRM
+  * Lịch sử xuất vé
+  * Danh sách đơn lỗi
+  * Yêu cầu Hoàn/Hủy
 
-#### **2. Menu Đơn hàng**
-* **Đặt vé**:
-  * **Khám phá KDL & Catalog sản phẩm**: Tìm kiếm KDL theo từ khóa, hashtag xu hướng, bộ lọc Tập đoàn gộp chuẩn hóa, bộ lọc Ngày sử dụng và Số lượng khách (Quick Pax Popover).
-  * **Chi tiết đặt vé & Cấu hình chiết khấu**: Chọn Nhà cung cấp (Kho nội bộ Techera vs Đối tác KDL), chọn Ngày sử dụng với chính sách phụ thu lễ/cuối tuần, phân tầng 4 Tiers gói vé (Nhóm dịch vụ, Thị trường, Gói vé, Dining ẩm thực buffet & Khung giờ ăn), tùy chỉnh thanh trượt chiết khấu hoa hồng đại lý và cố định giá Net sàn.
-  * **Quản lý Giỏ hàng B2B**: Quản lý danh sách vé chờ đặt, lưu trữ vĩnh viễn, bảo lưu mức chiết khấu, kiểm tra Allotment tồn kho và thanh toán gộp đa KDL.
-  * **Xác nhận đơn hàng & Cổng thanh toán**: Form thông tin khách nhận vé, thông tin xuất hóa đơn VAT, lựa chọn phương thức thanh toán linh hoạt (Ví B2B, Hạn mức công nợ, Bank Hub VietQR, Thẻ quốc tế/nội địa).
-  * **Vé điện tử E-ticket & Dịch vụ QR**: Hiển thị mã QR vé sử dụng tại cổng cáp treo/nhà hàng, mã vạch barcode, số seri vé, gửi vé qua Email/Zalo và in vé trực tiếp.
-* **Danh sách đơn hàng**: Quản lý vòng đời đơn hàng (8 trạng thái), tra cứu đa tiêu chí, xem chi tiết vé con, nhật ký thanh toán ví, in phiếu thu và xuất dữ liệu Excel.
-* **Hóa đơn**: Quản lý danh sách yêu cầu xuất hóa đơn điện tử VAT, tiếp nhận thông tin doanh nghiệp (Tên công ty, MST, địa chỉ), theo dõi thuế suất và lưu trữ file hóa đơn điện tử (PDF/XML).
-* **CRM**: Quản lý Quan hệ Khách hàng, lưu trữ thông tin khách lẻ, khách đoàn, hướng dẫn viên du lịch (HDV), lịch sử mua vé, điểm tích lũy và ghi chú đặc biệt.
-* **Lịch sử xuất vé**: Báo cáo chi tiết từng mã vé phát hành, thời gian quét mã tại cổng kiểm soát KDL (turnstile), đối soát chênh lệch dữ liệu giữa hệ thống và Tập đoàn.
-* **Danh sách đơn lỗi**: Giám sát và điều phối xử lý các đơn hàng phát sinh sự cố kỹ thuật (lỗi kết nối API đối tác, lỗi gạch vé KDL, lỗi trừ ví không xuất được vé, đơn hàng vượt hạn mức tồn kho hoặc lỗi thanh toán ngân hàng).
-* **Yêu cầu Hoàn/Hủy vé**: Quy trình kiểm soát và xử lý hoàn/hủy vé đa tầng liên phòng ban (Đại lý tạo yêu cầu ⟶ Phòng Kinh doanh thẩm định & hủy vé KDL ⟶ Phòng Kế toán đối soát Top-up & hoàn tiền vào Ví/Công nợ).
+* **Module 3: Quản lý đại lý**
+  * Danh sách đại lý
+  * Nhân viên
+  * Đại lý đa tầng
 
-#### **3. Menu Quản lý đại lý**
-* **Danh sách đại lý**: Quản lý hồ sơ đối tác B2B, xếp hạng cấp bậc đại lý (Kim Cương, Vàng, Bạc, Đồng), phân bổ hạn mức công nợ, cấu hình chính sách chiết khấu và trạng thái tài khoản.
-* **Nhân viên**: Quản lý danh sách nhân sự phụ trách đại lý và nhân viên nội bộ, phân bổ phạm vi quản lý khách hàng và phân quyền thao tác nghiệp vụ theo phòng ban/chi nhánh.
-* **Đại lý đa tầng (Multi-tier Agent)**: Quản lý mô hình mạng lưới đại lý đa cấp (Đại lý Tổng, Đại lý Cấp 1, Cấp 2, CTV), tự động hóa cơ chế trích xuất và phân chia hoa hồng theo tầng.
+* **Module 4: Ngân hàng & Ví**
+  * Yêu cầu nạp số dư
+  * Loại thu chi
+  * Sổ giao dịch
+  * Tài khoản ngân hàng
+  * Ngân hàng tự động & Webhook Bankhub
+  * Quản lý Ví điện tử & Công nợ
 
-#### **4. Menu Ngân hàng & Ví**
-* **Yêu cầu nạp số dư**: Quản lý danh sách và tiếp nhận các yêu cầu nạp tiền vào ví B2B từ Đại lý, đối soát chứng từ chuyển khoản và phê duyệt cộng số dư thủ công cho các lệnh nạp qua ngân hàng hoặc tiền mặt.
-* **Loại thu chi**: Quản lý danh mục loại phiếu Thu/Chi của hệ thống, cơ chế tự động sinh mã định danh chuẩn theo công thức kết hợp `Tên + Mã` phục vụ hạch toán kế toán.
-* **Sổ giao dịch**: Quản lý Lịch sử dòng tiền toàn diện, ghi nhận các giao dịch Thu - Chi thực tế và dự kiến, lập Phiếu Thu / Phiếu Chi động thông minh theo nghiệp vụ, cập nhật trạng thái hóa đơn.
-* **Tài khoản ngân hàng**: Quản lý danh sách các tài khoản ngân hàng thụ hưởng của hệ thống (Vietcombank, MB Bank, Techcombank, VPBank, ACB...), trạng thái hoạt động và số dư thực tế.
-* **Ngân hàng tự động**: Hệ thống nạp tiền ví B2B tự động thông qua quét mã VietQR động, đối soát tức thời và hạch toán tự động vào ví của Đại lý.
-* **Webhook Bankhub**: Cấu hình Endpoint và nhật ký tiếp nhận Webhook biến động số dư ngân hàng theo thời gian thực, bóc tách cú pháp chuyển khoản chuẩn `TECHERA <MÃ_ĐẠI_LÝ>` để khớp lệnh cộng tiền ví trong 5 giây.
-* **Quản lý Ví điện tử B2B & Giám sát Hạn mức Công nợ**: Theo dõi số dư ví khả dụng, số dư đóng băng, quản lý hạn mức công nợ (Credit Line), cơ chế giám sát và cảnh báo 3 ngưỡng an toàn nợ (Xanh, Vàng, Đỏ), quy trình Reset công nợ định kỳ.
+* **Module 5: Cấu hình**
+  * Vai trò
+  * Quyền truy cập
+  * Nhà cung cấp
+  * Tiến trình đồng bộ
+  * Mặt vé
+  * Vé
+  * Gói & Thuộc tính
+  * Khu vực
 
-#### **5. Menu Cấu hình**
-* **Vai trò**: Quản trị danh mục các nhóm vai trò người dùng trong hệ thống (Ban Giám Đốc, IT Admin, Phòng Kinh Doanh, Phòng Kế Toán, Đại lý B2B, CTV).
-* **Quyền truy cập**: Thiết lập ma trận phân quyền RBAC chi tiết (Xem, Tạo mới, Chỉnh sửa, Xóa, Phê duyệt, Xuất báo cáo) trên từng màn hình và từng trường dữ liệu.
-* **Nhà cung cấp**: Quản lý danh mục các Tập đoàn KDL (Sun World, VinWonders, NovaDreams, TTC World...), cấu hình thông số kết nối API (Endpoint, Client ID, Secret, API Key), quản lý tài khoản quỹ nạp sẵn Top-up phía đối tác.
-* **Tiến trình đồng bộ**: Giám sát và kích hoạt tiến trình đồng bộ dữ liệu tự động theo thời gian thực từ API Tập đoàn (danh mục vé, bảng giá niêm yết, giá Net đại lý, trạng thái đóng/mở cổng vé, allotment tồn kho).
-* **Mặt vé**: Cấu hình mẫu hiển thị vé điện tử (Template E-ticket), thiết kế phôi vé, định dạng hiển thị mã QR/Barcode, thông tin pháp lý, điều kiện sử dụng và quy chuẩn in ấn vé.
-* **Vé**: Quản lý danh mục loại vé đơn lẻ, vé cơ sở (Vé cáp treo, Vé buffet, Vé tham quan, Vé người lớn, Vé trẻ em, Vé cao tuổi), chính sách giá gốc và định mức giá vốn.
-* **Gói & Thuộc tính**: Quản lý cấu hình Gói vé / Combo trọn gói (Single-SKU Bundle), định giá Combo ưu đãi, tỷ lệ chiết khấu trọn gói, cấu hình thuộc tính dịch vụ đi kèm (chọn nhà hàng buffet, khung giờ ăn, tuyến cáp treo).
-* **Khu vực**: Quản lý danh mục Khu vực / Vùng miền địa lý (Miền Bắc, Miền Trung, Miền Nam), danh mục Khu du lịch trực thuộc (Site), cấu hình phân vùng thị trường khách (Địa phương, Toàn quốc, Quốc tế).
-
-#### **6. Menu Hồ sơ & phiên làm việc**
-* **Hồ sơ cá nhân**: Quản lý thông tin tài khoản người dùng, cập nhật thông tin liên hệ, đổi mật khẩu và kích hoạt xác thực 2 bước (2FA).
-* **Phiên làm việc & Nhật ký hệ thống (Audit Logs)**: Giám sát danh sách các phiên đăng nhập hoạt động trên thiết bị, ghi vết vĩnh viễn toàn bộ lịch sử thao tác thêm/sửa/xóa/phê duyệt của người dùng kèm địa chỉ IP và dữ liệu trước/sau thay đổi.
-
----
+* **Module 6: Hồ sơ & Phiên làm việc**
+  * Hồ sơ cá nhân
+  * Phiên làm việc & Audit Logs
 
 ### **B. Nhóm tính năng mở rộng (Extended Features)**
-* **Website B2C**: Cấu hình giao diện cổng thông tin bán vé trực tuyến cho khách lẻ, quản lý banner quảng cáo, KDL nổi bật và thông tin liên hệ.
-* **Affiliate & Referral (Tiếp thị liên kết CTV / KOL)**: Cấp mã giới thiệu riêng (Ref Code), liên kết chia sẻ sản phẩm, theo dõi sản lượng bán và tính toán chi trả hoa hồng tự động cho mạng lưới CTV/KOL.
-* **Quản lý Voucher**: Quản trị các chương trình mã giảm giá khuyến mãi (giảm theo % kèm mức trần, giảm số tiền cố định, điều kiện giá trị đơn tối thiểu, giới hạn lượt dùng).
 
-## **2.2. Ngoài phạm vi hệ thống (Out-of-Scope)**
-* Hệ thống phần cứng cổng kiểm soát soát vé vật lý (ACM, Flap barrier, Turnstile) tại trực tiếp các khu du lịch.
-* Lệnh tự động kích hoạt hủy vé trực tiếp qua API đối với các Tập đoàn chưa cung cấp Endpoint hủy vé mở (Sun World, VinWonders hiện tại yêu cầu thao tác hủy trên Portal đối tác kết hợp xác thực nhân sự).
+* **Module 7: Website B2C**
+  * Cấu hình Website B2C
+  * Affiliate & Referral (Tiếp thị liên kết CTV / KOL)
+  * Quản lý Voucher
 
----
+## **2.2. Ngoài phạm vi**
 
-# **3. TÍNH NĂNG HỆ THỐNG - ĐẶC TẢ CHI TIẾT TRƯỜNG DỮ LIỆU & QUY TẮC NGHIỆP VỤ**
+* Hệ thống cổng kiểm soát vật lý (ACM/Turnstile) tại khu du lịch của Tập đoàn.
 
----
+* Tính năng hủy vé tự động qua API đối với các Tập đoàn không cung cấp API trigger lệnh hủy (như Sun World, VinWonders hiện tại phải thực hiện hủy vé vật lý trên Portal của Tập đoàn).
 
-## **3.1. MENU TỔNG QUAN**
+# **3. TÍNH NĂNG HỆ THỐNG**
 
-### **3.1.1. Dashboard Tổng quan Điều hành**
+## **TÍNH NĂNG CỐT LÕI**
+
+## **3.1. MODULE 1: TỔNG QUAN**
+
+### **Dashboard Tổng quan**
 
 **1. Mục đích**
 Cung cấp màn hình điều hành tổng quan theo thời gian thực giúp Ban Giám Đốc, phòng Kinh doanh và các bộ phận vận hành nắm bắt tức thì các chỉ số tăng trưởng kinh doanh then chốt, lưu lượng vé, hiệu quả hoạt động của mạng lưới Đại lý, CTV và diễn biến doanh thu đa kênh trên toàn hệ thống.
@@ -140,7 +131,7 @@ Tỷ lệ tăng trưởng (%) = ((Chỉ số kỳ này - Chỉ số kỳ trướ
 
 ---
 
-### **3.1.2. Báo cáo Phân tích Chuyên sâu (Advanced Analytics)**
+### **Báo cáo Phân tích**
 
 **1. Mục đích**
 Cung cấp công cụ phân tích kinh doanh đa chiều, đánh giá tỷ trọng đóng góp của từng kênh bán hàng, từng nhân sự kinh doanh, từng khu du lịch và từng tập đoàn cung cấp dịch vụ vào tổng doanh thu, lợi nhuận gộp và sản lượng vé.
@@ -165,7 +156,7 @@ Cung cấp công cụ phân tích kinh doanh đa chiều, đánh giá tỷ trọ
 
 ---
 
-### **3.1.3. Báo cáo Hiệu quả Kinh doanh (Business P&L Report)**
+### **Báo cáo Hiệu quả Kinh doanh**
 
 **1. Mục đích**
 Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt động kinh doanh (P&L), đối soát tổng thể giữa Doanh thu bán ra cho khách (R), Chi phí giá vốn Net phải trả cho Tập đoàn đối tác (C), Lợi nhuận gộp (Gross Profit) và Tỷ suất sinh lời (Profit Margin).
@@ -187,9 +178,9 @@ Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt đ�
 
 ---
 
-## **3.2. MENU ĐƠN HÀNG**
+## **3.2. MODULE 2: ĐƠN HÀNG**
 
-### **3.2.1. Đặt vé (Booking Engine)**
+### **Đặt vé**
 
 #### **A. Khám phá KDL & Catalog sản phẩm**
 * *Thanh tìm kiếm*: Nhập từ khóa tên KDL, địa danh (thiết kế dạng viên thuốc `rounded-full`, viền cam `#F25C22`). Tự động lưu lịch sử tìm kiếm vào LocalStorage.
@@ -251,7 +242,7 @@ Giá thực nhận / vé = Giá niêm yết - Tiền giảm cho khách
 
 ---
 
-### **3.2.2. Danh sách đơn hàng (Orders Management)**
+### **Danh sách đơn hàng**
 
 **1. Mục đích**
 Quản lý toàn diện vòng đời các đơn hàng đặt vé từ tất cả các kênh bán, cung cấp công cụ tra cứu, xem chi tiết, xuất vé và kiểm soát tài chính đơn hàng.
@@ -280,7 +271,7 @@ Quản lý toàn diện vòng đời các đơn hàng đặt vé từ tất cả
 
 ---
 
-### **3.2.3. Hóa đơn (Quản lý Hóa đơn Điện tử VAT)**
+### **Hóa đơn**
 
 **1. Mục đích**
 Quản lý các yêu cầu xuất hóa đơn giá trị gia tăng từ các đơn hàng, kết nối hệ thống hóa đơn điện tử để phát hành và lưu trữ hóa đơn hợp lệ.
@@ -298,7 +289,7 @@ Quản lý các yêu cầu xuất hóa đơn giá trị gia tăng từ các đơ
 
 ---
 
-### **3.2.4. CRM (Quản lý Quan hệ Khách hàng)**
+### **CRM**
 
 **1. Mục đích**
 Lưu trữ hồ sơ khách hàng, phân loại tệp khách (khách lẻ, khách đoàn, hướng dẫn viên du lịch) để tối ưu hóa việc chăm sóc và hỗ trợ đặt vé nhanh.
@@ -314,7 +305,7 @@ Lưu trữ hồ sơ khách hàng, phân loại tệp khách (khách lẻ, khách
 
 ---
 
-### **3.2.5. Lịch sử xuất vé (Ticket Issuance Report & Turnstile Audit)**
+### **Lịch sử xuất vé**
 
 **1. Mục đích**
 Đối soát từng mã vé phát hành với số liệu thực tế tại cổng kiểm soát vé của Tập đoàn đối tác để phát hiện vé chưa sử dụng, vé lỗi hoặc chênh lệch dữ liệu.
@@ -332,7 +323,7 @@ Lưu trữ hồ sơ khách hàng, phân loại tệp khách (khách lẻ, khách
 
 ---
 
-### **3.2.6. Danh sách đơn lỗi (Error Orders Management)**
+### **Danh sách đơn lỗi**
 
 **1. Mục đích**
 Theo dõi, giám sát và xử lý tập trung toàn bộ các đơn hàng phát sinh sự cố kỹ thuật hoặc nghiệp vụ trong quá trình đặt vé và thanh toán (lỗi kết nối API đối tác, lỗi gạch vé KDL, trừ tiền ví nhưng không xuất được vé, hết tồn kho Allotment...).
@@ -358,7 +349,7 @@ Theo dõi, giám sát và xử lý tập trung toàn bộ các đơn hàng phát
 
 ---
 
-### **3.2.7. Yêu cầu Hoàn/Hủy vé (Refund Requests Workflow)**
+### **Yêu cầu Hoàn/Hủy**
 
 **1. Mục đích**
 Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đại lý, Phòng Kinh doanh, Phòng Kế toán và Tập đoàn đối tác KDL nhằm đảm bảo tính toàn vẹn tài chính, thu hồi mã vé và giảm thiểu rủi ro thất thoát.
@@ -388,9 +379,9 @@ Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đ
 
 ---
 
-## **3.3. MENU QUẢN LÝ ĐẠI LÝ**
+## **3.3. MODULE 3: QUẢN LÝ ĐẠI LÝ**
 
-### **3.3.1. Danh sách đại lý (Agencies Management & Tiering)**
+### **Danh sách đại lý**
 
 **1. Phân cấp bậc Đại lý & Chính sách giá (Tiering Policy)**
 * **Hạng Kim Cương (Diamond)**: Doanh thu tích lũy >= 1 tỷ/tháng ⟶ Hoa hồng cao nhất, cấp Hạn mức công nợ 200 triệu, hỗ trợ chu kỳ công nợ 30 ngày.
@@ -410,7 +401,7 @@ Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đ
 
 ---
 
-### **3.3.2. Quản lý Nhân viên (Staff & Department Management)**
+### **Nhân viên**
 
 **1. Mục đích**
 Quản lý danh sách nhân sự kinh doanh nội bộ phụ trách mạng lưới Đại lý (Sale PIC) và các tài khoản nhân viên của Đại lý, phân bổ phạm vi quản trị khách hàng và phân quyền thao tác nghiệp vụ theo phòng ban/chi nhánh.
@@ -426,7 +417,7 @@ Quản lý danh sách nhân sự kinh doanh nội bộ phụ trách mạng lư�
 
 ---
 
-### **3.3.3. Quản lý Đại lý đa tầng (Multi-tier Agent Distribution)**
+### **Đại lý đa tầng**
 
 **1. Mục đích**
 Quản lý cấu trúc phân cấp đại lý đa tầng (Master Agent ⟶ Sub Agent Cấp 1 ⟶ Sub Agent Cấp 2 ⟶ CTV), tự động hóa cơ chế trích xuất và phân chia hoa hồng bán vé theo từng cấp bậc trong mạng lưới.
@@ -438,9 +429,9 @@ Quản lý cấu trúc phân cấp đại lý đa tầng (Master Agent ⟶ Sub A
 
 ---
 
-## **3.4. MENU NGÂN HÀNG & VÍ**
+## **3.4. MODULE 4: NGÂN HÀNG & VÍ**
 
-### **3.4.1. Yêu cầu nạp số dư (Top-up Balance Requests)**
+### **Yêu cầu nạp số dư**
 
 **1. Mục đích**
 Quản lý danh sách các lệnh đề nghị nạp tiền vào ví B2B từ Đại lý thông qua hình thức chuyển khoản thủ công, ủy nhiệm chi hoặc nộp tiền mặt trực tiếp cần sự phê duyệt và xác nhận của Phòng Kế toán trước khi hạch toán cộng tiền.
@@ -468,7 +459,7 @@ Quản lý danh sách các lệnh đề nghị nạp tiền vào ví B2B từ Đ
 
 ---
 
-### **3.4.2. Loại thu chi (Cashflow Categories Configuration)**
+### **Loại thu chi**
 
 **1. Mục đích**
 Quản lý danh mục các loại nghiệp vụ phát sinh Thu và Chi trong hệ thống, cấu hình mã định danh loại phiếu chuẩn hóa làm cơ sở lập phiếu thu chi và báo cáo tài chính.
@@ -489,7 +480,7 @@ Quản lý danh mục các loại nghiệp vụ phát sinh Thu và Chi trong h�
 
 ---
 
-### **3.4.3. Sổ giao dịch (Cashflow Ledger & Dynamic Receipt/Payment)**
+### **Sổ giao dịch**
 
 **1. Mục đích**
 Sổ cái quản lý tập trung toàn bộ các giao dịch Thu / Chi phát sinh trong hệ thống Kho Tổng, theo dõi đối soát dòng tiền theo từng nghiệp vụ, tạo Phiếu Thu/Phiếu Chi động và xuất báo cáo tài chính.
@@ -520,7 +511,7 @@ Khi Kế toán nhấn **[Tạo phiếu]**, form nhập liệu động hiển th�
 
 ---
 
-### **3.4.4. Tài khoản ngân hàng (Bank Accounts Management)**
+### **Tài khoản ngân hàng**
 
 **1. Mục đích**
 Quản lý danh sách các tài khoản ngân hàng thụ hưởng của hệ thống Techera, quản lý số dư thực tế tại từng ngân hàng và thiết lập cấu hình tài khoản nhận tiền nạp tự động qua mã VietQR.
@@ -535,7 +526,7 @@ Quản lý danh sách các tài khoản ngân hàng thụ hưởng của hệ th
 
 ---
 
-### **3.4.5. Ngân hàng tự động & Webhook Bankhub (Bank Hub Automation)**
+### **Ngân hàng tự động & Webhook Bankhub**
 
 **1. Mục đích**
 Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / Webhook, tự động nhận diện giao dịch chuyển khoản nạp tiền và khớp lệnh cộng tiền ví cho Đại lý trong 5 giây mà không cần con người can thiệp thủ công.
@@ -552,7 +543,7 @@ Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / 
 
 ---
 
-### **3.4.6. Quản lý Ví điện tử B2B & Giám sát Hạn mức Công nợ (Wallet & Credit Management)**
+### **Quản lý Ví điện tử & Công nợ**
 
 **1. Các chỉ số tài chính của Đại lý**
 * **Số dư ví khả dụng (Available Balance)**: Tiền nạp trước có sẵn để thanh toán đơn hàng:
@@ -587,9 +578,9 @@ Tỷ lệ sử dụng công nợ (%) = (Dư nợ hiện tại / Hạn mức côn
 
 ---
 
-## **3.5. MENU CẤU HÌNH**
+## **3.5. MODULE 5: CẤU HÌNH**
 
-### **3.5.1. Quản lý Vai trò (Roles Management)**
+### **Vai trò**
 
 **1. Mục đích**
 Quản lý danh mục các nhóm vai trò chuẩn hóa trong hệ thống, làm cơ sở phân quyền chức năng và kiểm soát bảo mật truy cập dữ liệu.
@@ -604,7 +595,7 @@ Quản lý danh mục các nhóm vai trò chuẩn hóa trong hệ thống, làm 
 
 ---
 
-### **3.5.2. Quyền truy cập (RBAC Access Matrix)**
+### **Quyền truy cập**
 
 **1. Mục đích**
 Thiết lập chi tiết ma trận phân quyền dựa trên vai trò (Role-Based Access Control) cho từng nhóm người dùng đối với từng phân hệ, tính năng và từng trường dữ liệu nhạy cảm.
@@ -620,7 +611,7 @@ Thiết lập chi tiết ma trận phân quyền dựa trên vai trò (Role-Base
 
 ---
 
-### **3.5.3. Nhà cung cấp (Suppliers & Top-up Fund Management)**
+### **Nhà cung cấp**
 
 **1. Mục đích**
 Quản lý danh mục các Tập đoàn KDL đối tác, lưu trữ thông số kỹ thuật kết nối API và giám sát số dư quỹ tiền nạp sẵn (Top-up) tại từng đối tác để đảm bảo tiến trình xuất vé không bị gián đoạn.
@@ -634,7 +625,7 @@ Quản lý danh mục các Tập đoàn KDL đối tác, lưu trữ thông số 
 
 ---
 
-### **3.5.4. Tiến trình đồng bộ (Product & Price Sync Monitoring)**
+### **Tiến trình đồng bộ**
 
 **1. Mục đích**
 Quản trị và giám sát các tiến trình tự động (Background Sync Jobs) kết nối API Tập đoàn để đồng bộ danh mục vé mới, bảng giá niêm yết, giá Net đại lý và tình trạng allotment tồn kho.
@@ -647,7 +638,7 @@ Quản trị và giám sát các tiến trình tự động (Background Sync Job
 
 ---
 
-### **3.5.5. Cấu hình Mặt vé (E-ticket Templates)**
+### **Mặt vé**
 
 **1. Mục đích**
 Thiết kế và quản lý mẫu phôi vé điện tử hiển thị trên màn hình di động của khách hàng và định dạng khi in ấn trực tiếp tại quầy.
@@ -661,7 +652,7 @@ Thiết kế và quản lý mẫu phôi vé điện tử hiển thị trên màn
 
 ---
 
-### **3.5.6. Cấu hình Vé (Single Tickets Catalog)**
+### **Vé**
 
 **1. Mục đích**
 Quản lý danh mục các loại vé đơn lẻ cơ sở trong hệ thống trước khi liên kết đóng gói vào các gói dịch vụ hoặc combo.
@@ -676,7 +667,7 @@ Quản lý danh mục các loại vé đơn lẻ cơ sở trong hệ thống tr�
 
 ---
 
-### **3.5.7. Cấu hình Gói & Thuộc tính (Ticket Packages, Bundles & Dining Attributes)**
+### **Gói & Thuộc tính**
 
 **1. Mục đích**
 Quản lý cơ chế đóng gói Combo sản phẩm bán gộp (Single-SKU Bundle) và các thuộc tính dịch vụ ăn uống, khung giờ trải nghiệm.
@@ -693,7 +684,7 @@ Quản lý cơ chế đóng gói Combo sản phẩm bán gộp (Single-SKU Bundl
 
 ---
 
-### **3.5.8. Cấu hình Khu vực (Regions, Sites & Market Zones)**
+### **Khu vực**
 
 **1. Mục đích**
 Phân loại địa giới hành chính, quản lý địa điểm du lịch và thiết lập phân vùng thị trường áp dụng chính sách giá.
@@ -708,9 +699,9 @@ Phân loại địa giới hành chính, quản lý địa điểm du lịch và
 
 ---
 
-## **3.6. MENU HỒ SƠ & PHIÊN LÀM VIỆC**
+## **3.6. MODULE 6: HỒ SƠ & PHIÊN LÀM VIỆC**
 
-### **3.6.1. Hồ sơ cá nhân (User Profile & 2FA Security)**
+### **Hồ sơ cá nhân**
 
 **1. Mục đích**
 Quản lý thông tin tài khoản cá nhân của người dùng đang đăng nhập, cho phép cập nhật thông tin liên hệ, đổi mật khẩu và thiết lập bảo mật hai lớp.
@@ -722,7 +713,7 @@ Quản lý thông tin tài khoản cá nhân của người dùng đang đăng n
 
 ---
 
-### **3.6.2. Phiên làm việc & Nhật ký hệ thống (Audit Logs)**
+### **Phiên làm việc & Audit Logs**
 
 **1. Giám sát Phiên làm việc (Active Sessions)**
 * Danh sách thiết bị và trình duyệt đang duy trì phiên đăng nhập vào tài khoản.
@@ -739,9 +730,11 @@ Quản lý thông tin tài khoản cá nhân của người dùng đang đăng n
 
 ---
 
-## **3.7. NHÓM TÍNH NĂNG MỞ RỘNG (EXTENDED FEATURES)**
+## **TÍNH NĂNG MỞ RỘNG**
 
-### **3.7.1. Website B2C (Cổng thông tin & Bán vé trực tuyến B2C)**
+## **3.7. MODULE 7: TÍNH NĂNG MỞ RỘNG (B2C & MARKETING)**
+
+### **Website B2C**
 
 **1. Mục đích**
 Quản lý giao diện và cấu hình cổng bán vé trực tuyến dành cho khách du lịch lẻ tự tra cứu và đặt vé trực tiếp.
@@ -754,7 +747,7 @@ Quản lý giao diện và cấu hình cổng bán vé trực tuyến dành cho 
 
 ---
 
-### **3.7.2. Affiliate & Referral (Tiếp thị liên kết CTV / KOL)**
+### **Affiliate & Referral**
 
 **1. Mục đích**
 Quản lý mạng lưới cộng tác viên (CTV) và người có tầm ảnh hưởng (KOL) tham gia tiếp thị liên kết bán vé, theo dõi lưu lượng truy cập và tự động hóa tính toán chi trả hoa hồng.
@@ -766,7 +759,7 @@ Quản lý mạng lưới cộng tác viên (CTV) và người có tầm ảnh h
 
 ---
 
-### **3.7.3. Quản lý Voucher (Mã giảm giá khuyến mãi)**
+### **Quản lý Voucher**
 
 **1. Mục đích**
 Tạo lập và quản lý các chương trình ưu đãi, mã giảm giá khuyến mãi kích cầu du lịch áp dụng trên giỏ hàng hoặc từng đơn đặt vé.
