@@ -99,17 +99,27 @@ Cung cấp màn hình điều hành tổng quan theo thời gian thực giúp Ba
 **2. Hệ thống Card chỉ số tăng trưởng (KPI Cards)**
 Hiển thị trực quan trên đầu Dashboard các thẻ chỉ số kèm tỷ lệ phần trăm tăng trưởng so với kỳ trước:
 * **Tổng doanh thu:** Tổng giá trị các đơn hàng ở trạng thái Đã thanh toán và Đã xuất vé trong kỳ lọc:
-  $$\text{Tổng doanh thu} = \sum \text{Doanh thu đơn [Đã thanh toán]} + \sum \text{Doanh thu đơn [Đã xuất vé]}$$
+  ```
+Tổng doanh thu = Tổng doanh thu đơn [Đã thanh toán] + Tổng doanh thu đơn [Đã xuất vé]
+```
 * **Tổng vé bán ra:** Tổng số lượng vé đã xuất:
-  $$\text{Tổng vé} = \sum \text{Số lượng vé của các đơn [Đã xuất vé] trong kỳ lọc}$$
+  ```
+Tổng vé bán ra = Tổng số lượng vé của các đơn [Đã xuất vé] trong kỳ lọc
+```
 * **Số Đại lý/CTV hoạt động:** Các Đại lý, CTV có phát sinh tối thiểu 01 đơn hàng trong thời gian lọc:
-  $$\text{Đại lý Active} = \text{Đếm số lượng đối tác B2B, CTV có trạng thái [Đang hoạt động] và có phát sinh đơn}$$
+  ```
+Đại lý Active = Đếm số lượng đối tác B2B, CTV có trạng thái [Đang hoạt động] và có phát sinh đơn trong kỳ
+```
 * **Tỷ lệ hoàn thành đơn (%):**
-  $$\text{Tỷ lệ hoàn thành} = \frac{\text{Số đơn [Đã xuất vé]} + \text{Số đơn [Hoàn thành]}}{\text{Tổng đơn phát sinh}} \times 100\%$$
+  ```
+Tỷ lệ hoàn thành đơn (%) = ((Số đơn [Đã xuất vé] + Số đơn [Hoàn thành]) / Tổng đơn phát sinh) * 100%
+```
   * *Tổng đơn phát sinh bao gồm*: Các đơn ở trạng thái Đã xác nhận, Đã xuất vé, Đang xử lý, Chờ thanh toán, Đã hủy, Hoàn tiền.
 * **Tỷ lệ phần trăm tăng trưởng so với kỳ trước (%):**
-  $$\text{Tăng trưởng} = \frac{\text{Chỉ số kỳ này} - \text{Chỉ số kỳ trước}}{\text{Chỉ số kỳ trước}} \times 100\%$$
-  * *Xử lý ngoại lệ*: Nếu chỉ số kỳ trước $= 0$ và kỳ này $> 0$, hiển thị $+100\%$; nếu cả 2 kỳ đều $= 0$, hiển thị $0\%$ kèm chú thích "Kỳ trước không có dữ liệu" tránh lỗi chia cho 0.
+  ```
+Tỷ lệ tăng trưởng (%) = ((Chỉ số kỳ này - Chỉ số kỳ trước) / Chỉ số kỳ trước) * 100%
+```
+  * *Xử lý ngoại lệ*: Nếu chỉ số kỳ trước = 0 và kỳ này > 0, hiển thị +100%; nếu cả 2 kỳ đều = 0, hiển thị 0% kèm chú thích "Kỳ trước không có dữ liệu" tránh lỗi chia cho 0.
 
 **3. Biểu đồ xu hướng Doanh thu đa kênh (Multi-channel Trend Chart)**
 * Đường biểu diễn doanh thu theo thời gian phân tách 4 kênh: Kênh Đại lý B2B, Kênh CTV/KOL Affiliate, Kênh Booking B2C, Kênh Bán nội bộ.
@@ -158,17 +168,17 @@ Cung cấp công cụ phân tích kinh doanh đa chiều, đánh giá tỷ trọ
 ### **3.1.3. Báo cáo Hiệu quả Kinh doanh (Business P&L Report)**
 
 **1. Mục đích**
-Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt động kinh doanh (P&L), đối soát tổng thể giữa Doanh thu bán ra cho khách ($R$), Chi phí giá vốn Net phải trả cho Tập đoàn đối tác ($C$), Lợi nhuận gộp (Gross Profit) và Tỷ suất sinh lời (Profit Margin).
+Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt động kinh doanh (P&L), đối soát tổng thể giữa Doanh thu bán ra cho khách (R), Chi phí giá vốn Net phải trả cho Tập đoàn đối tác (C), Lợi nhuận gộp (Gross Profit) và Tỷ suất sinh lời (Profit Margin).
 
 **2. Bảng chỉ tiêu phân tích tài chính**
 
 | Chỉ tiêu tài chính | Công thức xác định | Ý nghĩa quản trị |
 | :--- | :--- | :--- |
-| **Doanh thu thuần ($R$)** | $$R = \sum P_{\text{thực nhận}} \times \text{Số lượng}$$ | Tổng số tiền thu thực tế từ khách hàng/đại lý. |
-| **Giá vốn Net ($C$)** | $$C = \sum P_{\text{net}} \times \text{Số lượng}$$ | Tổng nghĩa vụ thanh toán cho KDL đối tác. |
-| **Lợi nhuận gộp (Gross Profit)** | $$\text{Margin} = R - C$$ | Chênh lệch thặng dư giữa giá bán và giá vốn. |
-| **Tỷ suất lợi nhuận gộp (%)** | $$\text{Margin \%} = \frac{R - C}{R} \times 100\%$$ | Hiệu quả sinh lời trên mỗi đồng doanh thu. |
-| **Doanh thu trung bình/vé (AOV)** | $$\text{AOV} = \frac{R}{\text{Tổng số vé bán}}$$ | Đơn giá bình quân trên mỗi vé phát hành. |
+| **Doanh thu thuần (R)** | `Doanh thu thuần R = Tổng (Giá thực nhận * Số lượng vé)` | Tổng số tiền thu thực tế từ khách hàng/đại lý. |
+| **Giá vốn Net (C)** | `Giá vốn Net C = Tổng (Giá vốn Net * Số lượng vé)` | Tổng nghĩa vụ thanh toán cho KDL đối tác. |
+| **Lợi nhuận gộp (Gross Profit)** | `Lợi nhuận gộp Margin = Doanh thu thuần R - Giá vốn Net C` | Chênh lệch thặng dư giữa giá bán và giá vốn. |
+| **Tỷ suất lợi nhuận gộp (%)** | `Tỷ suất lợi nhuận Margin % = ((Doanh thu R - Giá vốn C) / Doanh thu R) * 100%` | Hiệu quả sinh lời trên mỗi đồng doanh thu. |
+| **Doanh thu trung bình/vé (AOV)** | `Doanh thu TB AOV = Doanh thu thuần R / Tổng số lượng vé bán` | Đơn giá bình quân trên mỗi vé phát hành. |
 
 **3. Quy tắc phân tích đa chiều**
 * Tổng hợp số liệu theo chu kỳ: Theo Tháng, Theo Quý, Lũy kế năm (YTD) và So sánh cùng kỳ năm trước (YoY).
@@ -195,9 +205,9 @@ Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt đ�
 * *Nhà cung cấp*: Cho phép chọn `Kho nội bộ Techera` (giá Net thấp hơn 2-4%, ưu tiên xuất vé) hoặc `Đối tác KDL` (API trực tiếp Tập đoàn).
 * *Ngày sử dụng & Chính sách phụ thu (Date Price Policy)*:
   * Bấm vào tiêu đề tháng mở Popover bánh xe 2 cột (Month & Year picker) chọn nhanh.
-  * *Ngày thường*: Multiplier = $1.0$.
-  * *Cuối tuần (T7, CN)*: Phụ thu $+8\%$ (Multiplier = $1.08$).
-  * *Ngày Lễ Tết (20/11, 24/12...)*: Phụ thu $+15\%$ (Multiplier = $1.15$).
+  * *Ngày thường*: Multiplier = 1.0.
+  * *Cuối tuần (T7, CN)*: Phụ thu +8% (Multiplier = 1.08).
+  * *Ngày Lễ Tết (20/11, 24/12...)*: Phụ thu +15% (Multiplier = 1.15).
   * *Ngày cấm đặt*: Ngày 25 hàng tháng khóa đặt vé do KDL bảo trì.
 * *Cấu trúc 4 Tiers Gói dịch vụ*:
   * **Tier 1 (Nhóm DV)**: Vé cáp treo (`entrance`), Combo Cáp & Buffet (`combo-buffet`), Chỉ Buffet (`buffet-only`).
@@ -213,15 +223,17 @@ Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt đ�
     * Phải: Nhãn `GIÁ THỰC NHẬN / VÉ` + nút `[Áp niêm yết]` (button tương tác reset riêng dòng đó về giá niêm yết) + Ô nhập giá bán khách.
   * **Hàng 3**: Badge `Giảm: {Tiền giảm} đ/vé` và `Thành tiền: {Số lượng × Giá thực nhận} đ`.
 * *Thuật toán Chiết khấu Hoa hồng Đại lý*:
-  $$\text{Biên hoa hồng} = P_{\text{niêm yết}} - P_{\text{net}}$$
-  $$\text{Tiền giảm} = \left\lfloor \frac{\text{Biên hoa hồng} \times D}{100 \times 1000} \right\rfloor \times 1000 \quad (\text{Làm tròn xuống bội số 1.000 đ})$$
-  $$P_{\text{thực nhận}} = P_{\text{niêm yết}} - \text{Tiền giảm}$$
-  * **Ràng buộc sàn (Price Floor)**: Bắt buộc $P_{\text{thực nhận}} \ge P_{\text{net}}$. Nếu nhập thấp hơn giá Net, hệ thống hiển thị cảnh báo đỏ và chặn thanh toán.
+  ```
+Biên hoa hồng Đại lý = Giá niêm yết - Giá vốn Net
+Tiền giảm cho khách = Floor((Biên hoa hồng * Tỷ lệ chiết khấu D%) / 1000) * 1000 (Làm tròn xuống bội số 1.000 đ)
+Giá thực nhận / vé = Giá niêm yết - Tiền giảm cho khách
+```
+  * **Ràng buộc sàn (Price Floor)**: Bắt buộc Giá thực nhận / vé >= Giá vốn Net. Nếu nhập thấp hơn giá Net, hệ thống hiển thị cảnh báo đỏ và chặn thanh toán.
 * *Hành động*: Nút "Lưu đơn nháp" (lưu vào CSDL với trạng thái Draft), "Thêm vào giỏ hàng" (Fly-to-cart animation), "TIẾP TỤC THANH TOÁN".
 
 #### **C. Quản lý Giỏ hàng B2B**
 * Lưu trữ `localStorage` vĩnh viễn, F5 không mất.
-* Bảo lưu toàn bộ mức chiết khấu $D\%$ và giá thực nhận đã tùy chỉnh từ trang chi tiết.
+* Bảo lưu toàn bộ mức chiết khấu D% và giá thực nhận đã tùy chỉnh từ trang chi tiết.
 * Tích chọn thanh toán gộp, chỉnh sửa số lượng, kiểm tra giới hạn Allotment tồn kho.
 
 #### **D. Xác nhận đơn hàng & Cổng thanh toán**
@@ -278,7 +290,7 @@ Quản lý các yêu cầu xuất hóa đơn giá trị gia tăng từ các đơ
 * Mã đơn hàng liên quan (`ORD-...`).
 * Tên doanh nghiệp nhận hóa đơn, Mã số thuế, Địa chỉ doanh nghiệp.
 * Doanh thu trước thuế (VND).
-* Thuế suất VAT: $8\%$ hoặc $10\%$ tùy quy định của từng loại dịch vụ KDL.
+* Thuế suất VAT: 8% hoặc 10% tùy quy định của từng loại dịch vụ KDL.
 * Tiền thuế VAT (VND) & Tổng tiền thanh toán trên hóa đơn (VND).
 * Trạng thái hóa đơn: `Chưa xuất (Pending)`, `Đã xuất hóa đơn (Issued)`, `Đã hủy hóa đơn (Cancelled)`.
 * Ngày xuất hóa đơn, Số hóa đơn điện tử chính thức, Ký hiệu hóa đơn.
@@ -340,7 +352,7 @@ Theo dõi, giám sát và xử lý tập trung toàn bộ các đơn hàng phát
 | **Người xử lý & Ghi chú** | String | Không | Nhân viên IT Admin hoặc Sale Admin phụ trách xử lý. |
 
 **3. Quy tắc nghiệp vụ xử lý Đơn lỗi (Business Rules)**
-* **BR-ERR-01 (Tự động hoàn ví khi hết vé)**: Trường hợp API đối tác phản hồi lỗi hết Allotment hoặc từ chối giữ chỗ sau khi hệ thống đã trừ tiền ví, hệ thống tự động kích hoạt lệnh hoàn trả $100\%$ giá vốn Net vào Ví điện tử B2B của Đại lý trong vòng 60 giây và cập nhật trạng thái đơn thành `Đã hoàn tiền`.
+* **BR-ERR-01 (Tự động hoàn ví khi hết vé)**: Trường hợp API đối tác phản hồi lỗi hết Allotment hoặc từ chối giữ chỗ sau khi hệ thống đã trừ tiền ví, hệ thống tự động kích hoạt lệnh hoàn trả 100% giá vốn Net vào Ví điện tử B2B của Đại lý trong vòng 60 giây và cập nhật trạng thái đơn thành `Đã hoàn tiền`.
 * **BR-ERR-02 (Cơ chế thử lại có kiểm soát - Retry Mechanism)**: Cung cấp nút hành động **[Thử lại (Retry)]** cho IT Admin thực hiện gọi lại API xuất vé đối tác (tối đa 3 lần theo thuật toán Exponential Backoff).
 * **BR-ERR-03 (Bắn cảnh báo khẩn cấp)**: Khi phát sinh đơn lỗi nghiêm trọng (lỗi gạch vé hoặc lỗi trừ tiền sai), hệ thống lập tức gửi thông báo đẩy (Push Notification) đến tài khoản Admin và kênh cảnh báo nội bộ để nhân sự can thiệp trong vòng 5 phút.
 
@@ -364,8 +376,8 @@ Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đ
 | | Tài liệu minh chứng | File Upload | Điều kiện | Bắt buộc đối với lý do y tế hoặc sự cố KDL (Ảnh chụp xác nhận của KDL, giấy khám bệnh...). |
 | **Bước 2: Kinh doanh duyệt** | Thao tác trên Portal KDL | Checkbox | Có | Xác nhận đã hoàn thành việc thao tác hủy vé vật lý trên Portal của Sun/Vin. |
 | *(Sale Admin thực hiện)* | Mã xác nhận hủy Tập đoàn | String | Có | Mã tham chiếu lệnh hủy trên hệ thống đối tác. |
-| | Phí phạt từ Tập đoàn | Currency | Có | Số tiền phạt KDL trừ lại (VD: $10\%$, $20\%$ hoặc số tiền cố định/vé). |
-| | Số tiền hoàn dự kiến từ KDL | Currency | Tự động | $$\text{Hoàn từ KDL} = \text{Giá Net vé} - \text{Phí phạt KDL}$$ |
+| | Phí phạt từ Tập đoàn | Currency | Có | Số tiền phạt KDL trừ lại (VD: 10%, 20% hoặc số tiền cố định/vé). |
+| | Số tiền hoàn dự kiến từ KDL | Currency | Tự động | `Số tiền hoàn từ KDL = Giá vốn Net vé - Phí phạt từ Tập đoàn` |
 | | Số tiền hoàn dự kiến cho ĐL | Currency | Có | Số tiền tính toán trả lại cho Đại lý sau khi khấu trừ phí xử lý (nếu có). |
 | | Trạng thái chuyển tiếp | Select | Có | `Duyệt & Chuyển Kế toán` hoặc `Từ chối yêu cầu` (bắt buộc nhập lý do từ chối). |
 | **Bước 3: Kế toán duyệt** | Đối chiếu tiền hoàn Top-up | Checkbox | Có | Xác nhận Tập đoàn đã cộng tiền hoàn trả vào tài khoản kết nối Top-up. |
@@ -381,9 +393,9 @@ Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đ
 ### **3.3.1. Danh sách đại lý (Agencies Management & Tiering)**
 
 **1. Phân cấp bậc Đại lý & Chính sách giá (Tiering Policy)**
-* **Hạng Kim Cương (Diamond)**: Doanh thu tích lũy $\ge 1$ tỷ/tháng ⟶ Hoa hồng cao nhất, cấp Hạn mức công nợ 200 triệu, hỗ trợ chu kỳ công nợ 30 ngày.
-* **Hạng Vàng (Gold)**: Doanh thu tích lũy $\ge 500$ triệu/tháng ⟶ Hạn mức công nợ 100 triệu, chu kỳ 15 ngày.
-* **Hạng Bạc (Silver)**: Doanh thu tích lũy $\ge 100$ triệu/tháng ⟶ Hạn mức công nợ 30 triệu, chu kỳ 7 ngày.
+* **Hạng Kim Cương (Diamond)**: Doanh thu tích lũy >= 1 tỷ/tháng ⟶ Hoa hồng cao nhất, cấp Hạn mức công nợ 200 triệu, hỗ trợ chu kỳ công nợ 30 ngày.
+* **Hạng Vàng (Gold)**: Doanh thu tích lũy >= 500 triệu/tháng ⟶ Hạn mức công nợ 100 triệu, chu kỳ 15 ngày.
+* **Hạng Bạc (Silver)**: Doanh thu tích lũy >= 100 triệu/tháng ⟶ Hạn mức công nợ 30 triệu, chu kỳ 7 ngày.
 * **Hạng Đồng (Bronze)**: Đại lý mới ⟶ Chỉ thanh toán qua Ví điện tử nạp trước, chưa cấp hạn mức công nợ.
 
 **2. Bảng trường dữ liệu Quản lý Đại lý**
@@ -421,7 +433,7 @@ Quản lý cấu trúc phân cấp đại lý đa tầng (Master Agent ⟶ Sub A
 
 **2. Quy tắc phân chia hoa hồng đa tầng (Split Commission Rules)**
 * Thiết lập tỷ lệ hoa hồng tối đa cấp cho Đại lý Tổng (Master Agent).
-* Đại lý Tổng được quyền tự cấu hình tỷ lệ hoa hồng chia sẻ cho các Đại lý nhánh cấp dưới ($D_{\text{sub}} \le D_{\text{master}}$).
+* Đại lý Tổng được quyền tự cấu hình tỷ lệ hoa hồng chia sẻ cho các Đại lý nhánh cấp dưới (Tỷ lệ chiết khấu nhánh con D_sub <= Tỷ lệ chiết khấu nhánh mẹ D_master).
 * Hệ thống tự động ghi nhận doanh thu lũy kế cho Đại lý nhánh đồng thời cộng dồn doanh số tổng vào chỉ tiêu của Đại lý mẹ.
 
 ---
@@ -440,7 +452,7 @@ Quản lý danh sách các lệnh đề nghị nạp tiền vào ví B2B từ Đ
 | **Mã yêu cầu nạp tiền** | String (PK) | Tự động | Chuẩn: `TOPUP-REQ-YYMMDD-XXXX` (VD: `TOPUP-REQ-261120-0012`). |
 | **Thời gian tạo yêu cầu** | Datetime | Tự động | Giờ, ngày/tháng/năm Đại lý gửi lệnh nạp tiền. |
 | **Mã & Tên Đại lý** | String (FK) | Có | Định danh đối tác B2B yêu cầu nạp tiền. |
-| **Số tiền yêu cầu nạp** | Currency | Có | Số tiền nạp tối thiểu: $500.000$ đ, không giới hạn tối đa. |
+| **Số tiền yêu cầu nạp** | Currency | Có | Số tiền nạp tối thiểu: 500.000 đ, không giới hạn tối đa. |
 | **Ngân hàng thụ hưởng** | Dropdown | Có | Tài khoản ngân hàng của Techera mà Đại lý đã chuyển vào (VCB, MB, TCB...). |
 | **Mã tham chiếu ngân hàng** | String | Có | Mã giao dịch ngân hàng (FT number / Transaction Reference). |
 | **Chứng từ nộp tiền** | File Upload | Có | Ảnh chụp biên lai chuyển tiền, ảnh chụp ủy nhiệm chi ngân hàng có dấu mộc. |
@@ -497,8 +509,8 @@ Khi Kế toán nhấn **[Tạo phiếu]**, form nhập liệu động hiển th�
   * **Ngày chứng từ (Document Date)**: Date Picker, tùy chọn ngày phát sinh chứng từ kế toán.
   * **Ngày sát hạch (Audit/Verification Date)**: Date Picker, tùy chọn ngày kiểm tra đối soát.
   * **Quy tắc ràng buộc logic (BR-CF-01)**:
-    $$\text{Ngày sát hạch} > \text{Ngày chứng từ}$$
-    *Nếu người dùng chọn Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ ($\le$), hệ thống lập tức hiển thị Pop-up cảnh báo đỏ và chặn lưu phiếu.*
+    `Ngày sát hạch > Ngày chứng từ`
+    *Nếu người dùng chọn Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ (<=), hệ thống lập tức hiển thị Pop-up cảnh báo đỏ và chặn lưu phiếu.*
 * *Nếu chọn `Nạp tiền ví Đại lý (TOPUP_AG)`*: Bắt buộc chọn Đại lý thụ hưởng.
 * *Nếu chọn `Chi hoa hồng CTV/KOL`*: Bắt buộc chọn Tên CTV/KOL trong danh bạ.
 * *Trường Hình thức thanh toán*:
@@ -530,7 +542,7 @@ Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / 
 
 **2. Quy tắc sinh mã VietQR và Xử lý Webhook Khớp lệnh tự động**
 * **Cú pháp chuyển khoản chuẩn hóa (Syntax Rule)**:
-  $$\text{Nội dung CK: } \mathbf{TECHERA \ [M\tilde{A}\_\DH\text{ẠI\_LÝ]}} \quad \text{(VD: } \mathbf{TECHERA \ AG1082}\text{)}$$
+  `Cú pháp chuyển khoản: TECHERA <MÃ_ĐẠI_LÝ>` (Ví dụ: `TECHERA AG1082`)
 * **Quy trình khớp lệnh nạp ví tự động**:
   1. Khi Đại lý chuyển khoản qua VietQR, Ngân hàng gửi một Webhook HTTP POST chứa payload dữ liệu (Số tiền, Nội dung, Thời gian, Mã giao dịch ngân hàng) đến Endpoint của Bank Hub.
   2. Bank Hub trích xuất nội dung chuyển khoản theo Regex: `TECHERA\s+([A-Z0-9]+)`.
@@ -544,21 +556,29 @@ Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / 
 
 **1. Các chỉ số tài chính của Đại lý**
 * **Số dư ví khả dụng (Available Balance)**: Tiền nạp trước có sẵn để thanh toán đơn hàng:
-  $$\text{Số dư ví mới} = \text{Số dư ví cũ} + \text{Nạp tiền} - \text{Thanh toán vé} + \text{Hoàn vé}$$
+  ```
+Số dư ví mới = Số dư ví cũ + Nạp tiền - Thanh toán vé + Tiền hoàn vé hủy
+```
 * **Hạn mức công nợ được cấp (Credit Limit)**: Hạn mức tối đa Đại lý được phép mua vé nợ (VD: 50.000.000 đ).
 * **Dư nợ hiện tại (Outstanding Debt)**: Tổng số tiền vé Đại lý đã mua bằng công nợ nhưng chưa thanh toán:
-  $$\text{Dư nợ mới} = \text{Dư nợ cũ} + \text{Mua vé công nợ} - \text{Thanh toán trả nợ}$$
+  ```
+Dư nợ mới = Dư nợ cũ + Mua vé bằng công nợ - Thanh toán trả nợ
+```
 * **Hạn mức công nợ khả dụng (Available Credit)**:
-  $$\text{Hạn mức khả dụng} = \text{Credit Limit} - \text{Dư nợ hiện tại}$$
+  ```
+Hạn mức công nợ khả dụng = Hạn mức công nợ (Credit Limit) - Dư nợ hiện tại
+```
 
 **2. Cơ chế Giám sát & Cảnh báo Ngưỡng an toàn Công nợ (Credit Threshold Alert)**
-$$\text{Tỷ lệ sử dụng công nợ (\%)} = \frac{\text{Dư nợ hiện tại}}{\text{Hạn mức công nợ (Credit Limit)}} \times 100\%$$
+```
+Tỷ lệ sử dụng công nợ (%) = (Dư nợ hiện tại / Hạn mức công nợ) * 100%
+```
 
 | Ngưỡng tỷ lệ | Mức độ cảnh báo | Màu sắc nhận diện | Hành động & Chế tài hệ thống |
 | :---: | :---: | :---: | :--- |
 | **Dưới 70%** | An toàn (Safe) | Xanh lá (`#10B981`) | Đại lý đặt vé bình thường, không có cảnh báo. |
 | **70% - 89%** | Cảnh báo (Warning) | Vàng cam (`#F59E0B`) | Hiển thị thông báo nhắc nhở Đại lý sắp chạm hạn mức, đề nghị thanh toán bớt công nợ. |
-| **Từ 90% trở lên** | Nguy hiểm (Critical) | Đỏ rực (`#EF4444`) | Bắn cảnh báo khẩn cấp đến phòng Kế toán và Đại lý. Nếu đạt $100\%$, hệ thống **TỰ ĐỘNG KHÓA** phương thức thanh toán bằng công nợ. |
+| **Từ 90% trở lên** | Nguy hiểm (Critical) | Đỏ rực (`#EF4444`) | Bắn cảnh báo khẩn cấp đến phòng Kế toán và Đại lý. Nếu đạt 100%, hệ thống **TỰ ĐỘNG KHÓA** phương thức thanh toán bằng công nợ. |
 
 **3. Quy trình Reset Công nợ (Debt Settlement & Reset)**
 * Kế toán thực hiện định kỳ (chu kỳ 7 ngày, 15 ngày, 30 ngày) hoặc khi Đại lý chuyển khoản trả nợ.
@@ -610,7 +630,7 @@ Quản lý danh mục các Tập đoàn KDL đối tác, lưu trữ thông số 
 * Tên đối tác Tập đoàn.
 * Cấu hình kết nối API: API Endpoint URL, Client ID, Client Secret, API Key, Token Refresh Interval.
 * Số dư tài khoản kết nối Top-up: Số tiền quỹ nạp sẵn phía Tập đoàn.
-* Ngưỡng cảnh báo số dư tối thiểu: Khi số dư Top-up giảm dưới mức an toàn (VD: dưới $50.000.000$ đ), hệ thống tự động gửi cảnh báo khẩn cấp cho Kế toán nạp bổ sung tiền quỹ.
+* Ngưỡng cảnh báo số dư tối thiểu: Khi số dư Top-up giảm dưới mức an toàn (VD: dưới 50.000.000 đ), hệ thống tự động gửi cảnh báo khẩn cấp cho Kế toán nạp bổ sung tiền quỹ.
 
 ---
 
@@ -663,7 +683,7 @@ Quản lý cơ chế đóng gói Combo sản phẩm bán gộp (Single-SKU Bundl
 
 **2. Các trường dữ liệu & Cơ chế định giá Combo**
 * **Thông tin gói**: Mã gói vé, Tên Gói vé / Combo, Địa điểm KDL áp dụng, Nhóm chủ đề (Bán chạy nhất, Khám phá mới, Trọn gói tiết kiệm).
-* **Cơ chế định giá Combo trọn gói**: Cho phép nhập trực tiếp Giá niêm yết Combo ($P_{\text{combo, niêm yết}}$), Giá vốn Net Combo ($P_{\text{combo, net}}$) và Tỷ lệ chiết khấu trọn gói ưu đãi thay vì chỉ cộng đơn giá lẻ cơ học của từng vé con.
+* **Cơ chế định giá Combo trọn gói**: Cho phép nhập trực tiếp Giá niêm yết Combo (Giá niêm yết Combo), Giá vốn Net Combo (Giá vốn Net Combo) và Tỷ lệ chiết khấu trọn gói ưu đãi thay vì chỉ cộng đơn giá lẻ cơ học của từng vé con.
 * **Cấu hình thuộc tính ẩm thực Dining**:
   * Liên kết danh sách Nhà hàng Buffet (Four Seasons, Beer Plaza, Taiga...).
   * Cấu hình Khung giờ ăn (Time Slots: 11:00-12:30, 12:30-14:00, 14:00-15:30).
@@ -741,7 +761,7 @@ Quản lý mạng lưới cộng tác viên (CTV) và người có tầm ảnh h
 
 **2. Bảng trường dữ liệu & Quy tắc hoa hồng**
 * Danh sách CTV / KOL: Họ tên, Kênh truyền thông (TikTok, YouTube, Blog du lịch), Mã giới thiệu riêng (Ref Code - VD: `KOL_PHUQUOC2026`), Link chia sẻ sản phẩm.
-* Cơ chế tính hoa hồng: Tỷ lệ hoa hồng thỏa thuận ($\%$ trên doanh thu hoặc số tiền cố định/vé).
+* Cơ chế tính hoa hồng: Tỷ lệ hoa hồng thỏa thuận (% trên doanh thu hoặc số tiền cố định/vé).
 * Đối soát đơn hàng phát sinh từ mã Ref và lập lịch chi trả hoa hồng định kỳ.
 
 ---
@@ -754,7 +774,7 @@ Tạo lập và quản lý các chương trình ưu đãi, mã giảm giá khuy�
 **2. Bảng trường dữ liệu Quản lý Voucher**
 * Mã voucher (Voucher Code - VD: `TECHERA2026`, `BANAHILLS50K`).
 * Tên chương trình ưu đãi khuyến mại.
-* Loại hình giảm giá: Giảm theo phần trăm ($\%$) kèm mức trần giảm tối đa, hoặc Giảm số tiền cố định (VNĐ).
+* Loại hình giảm giá: Giảm theo phần trăm (%) kèm mức trần giảm tối đa, hoặc Giảm số tiền cố định (VNĐ).
 * Giá trị đơn hàng tối thiểu áp dụng voucher.
 * Thời gian hiệu lực: Ngày bắt đầu (`Valid From`) và Ngày kết thúc (`Valid To`).
 * Giới hạn số lượt sử dụng toàn hệ thống và giới hạn số lượt áp dụng trên từng tài khoản Đại lý / Khách hàng.
@@ -820,10 +840,10 @@ stateDiagram-v2
 
 | Phân hệ | Tình huống ngoại lệ (Edge Case) | Cơ chế xử lý & Thông báo hệ thống |
 | :--- | :--- | :--- |
-| **Đặt vé** | Người dùng nhập Giá thực nhận / vé nhỏ hơn Giá vốn Net ($P_{\text{thực nhận}} < P_{\text{net}}$). | Lập tức bôi đỏ ô input, hiển thị dòng cảnh báo lỗi bên dưới: *"Không được thấp hơn giá Net sàn: ... đ"*, vô hiệu hóa nút Tiếp tục thanh toán và nút Thêm vào giỏ hàng. |
+| **Đặt vé** | Người dùng nhập Giá thực nhận / vé nhỏ hơn Giá vốn Net (Giá thực nhận / vé < Giá vốn Net). | Lập tức bôi đỏ ô input, hiển thị dòng cảnh báo lỗi bên dưới: *"Không được thấp hơn giá Net sàn: ... đ"*, vô hiệu hóa nút Tiếp tục thanh toán và nút Thêm vào giỏ hàng. |
 | **Đặt vé** | Ngày chọn đặt vé rơi vào ngày bảo trì cáp treo (ngày 25 hàng tháng). | Vô hiệu hóa ngày 25 trên lịch (màu xám, không click được), hiển thị banner cảnh báo: *"Khu du lịch bảo trì hệ thống cáp treo định kỳ vào ngày này. Vui lòng chọn ngày khác."*. |
 | **Thanh toán** | Số dư ví hoặc hạn mức công nợ không đủ để thanh toán giá vốn đơn hàng. | Chặn thao tác thanh toán, hiển thị cảnh báo thiếu hụt số tiền kèm nút shortcut *"Nạp tiền ví ngay"* mở mã VietQR để nạp thêm tiền. |
-| **Dòng tiền** | Lập phiếu chi Nạp tiền đối tác có Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ ($\text{Ngày sát hạch} \le \text{Ngày chứng từ}$). | Hiển thị Modal thông báo lỗi nghiệp vụ: *"Ngày sát hạch bắt buộc phải lớn hơn Ngày chứng từ!"*, bôi đỏ trường dữ liệu và không cho lưu phiếu. |
+| **Dòng tiền** | Lập phiếu chi Nạp tiền đối tác có Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ (Ngày sát hạch <= Ngày chứng từ). | Hiển thị Modal thông báo lỗi nghiệp vụ: *"Ngày sát hạch bắt buộc phải lớn hơn Ngày chứng từ!"*, bôi đỏ trường dữ liệu và không cho lưu phiếu. |
 | **Hoàn/Hủy** | Đại lý yêu cầu hủy vé khi đã quá giờ cho phép hủy trong ngày sử dụng. | Hệ thống tự động kiểm tra mốc thời gian quy định của KDL (VD: trước 08:00 sáng ngày sử dụng), nếu quá giờ sẽ tự động cảnh báo và chặn tạo yêu cầu hủy vé. |
 | **Bank Hub** | Khách hàng chuyển khoản đúng số tiền nhưng ghi sai cú pháp nội dung chuyển khoản. | Webhook ghi nhận giao dịch vào trạng thái *Chờ tra soát (Unmatched)*, gửi thông báo cho Kế toán kèm đầy đủ thông tin sao kê để tra soát thủ công và gán số dư bằng tay. |
 
