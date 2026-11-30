@@ -89,231 +89,269 @@ Hệ thống được tổ chức đồng bộ và chuẩn hóa theo cấu trúc
 
 ---
 
-## **3.1. PHÂN HỆ ĐẶT VÉ (BOOKING ENGINE)**
+## **3.1. MENU TỔNG QUAN**
 
-### **3.1.1. Màn hình Khám phá KDL (Trang chủ B2B - Catalog)**
+### **3.1.1. Dashboard Tổng quan Điều hành**
 
 **1. Mục đích**
-Cung cấp cổng thông tin trực quan giúp Đại lý tra cứu, tìm kiếm nhanh các khu du lịch, công viên giải trí theo tập đoàn, địa phương, lọc theo ngày sử dụng và số lượng khách, hiển thị chính sách giá niêm yết và tỷ lệ hoa hồng đại lý.
+Cung cấp màn hình điều hành tổng quan theo thời gian thực giúp Ban Giám Đốc, phòng Kinh doanh và các bộ phận vận hành nắm bắt tức thì các chỉ số tăng trưởng kinh doanh then chốt, lưu lượng vé, hiệu quả hoạt động của mạng lưới Đại lý, CTV và diễn biến doanh thu đa kênh trên toàn hệ thống.
 
-**2. Thông tin dữ liệu đầu vào**
+**2. Hệ thống Card chỉ số tăng trưởng (KPI Cards)**
+Hiển thị trực quan trên đầu Dashboard các thẻ chỉ số kèm tỷ lệ phần trăm tăng trưởng so với kỳ trước:
+* **Tổng doanh thu:** Tổng giá trị các đơn hàng ở trạng thái Đã thanh toán và Đã xuất vé trong kỳ lọc:
+  $$\text{Tổng doanh thu} = \sum \text{Doanh thu đơn [Đã thanh toán]} + \sum \text{Doanh thu đơn [Đã xuất vé]}$$
+* **Tổng vé bán ra:** Tổng số lượng vé đã xuất:
+  $$\text{Tổng vé} = \sum \text{Số lượng vé của các đơn [Đã xuất vé] trong kỳ lọc}$$
+* **Số Đại lý/CTV hoạt động:** Các Đại lý, CTV có phát sinh tối thiểu 01 đơn hàng trong thời gian lọc:
+  $$\text{Đại lý Active} = \text{Đếm số lượng đối tác B2B, CTV có trạng thái [Đang hoạt động] và có phát sinh đơn}$$
+* **Tỷ lệ hoàn thành đơn (%):**
+  $$\text{Tỷ lệ hoàn thành} = \frac{\text{Số đơn [Đã xuất vé]} + \text{Số đơn [Hoàn thành]}}{\text{Tổng đơn phát sinh}} \times 100\%$$
+  * *Tổng đơn phát sinh bao gồm*: Các đơn ở trạng thái Đã xác nhận, Đã xuất vé, Đang xử lý, Chờ thanh toán, Đã hủy, Hoàn tiền.
+* **Tỷ lệ phần trăm tăng trưởng so với kỳ trước (%):**
+  $$\text{Tăng trưởng} = \frac{\text{Chỉ số kỳ này} - \text{Chỉ số kỳ trước}}{\text{Chỉ số kỳ trước}} \times 100\%$$
+  * *Xử lý ngoại lệ*: Nếu chỉ số kỳ trước $= 0$ và kỳ này $> 0$, hiển thị $+100\%$; nếu cả 2 kỳ đều $= 0$, hiển thị $0\%$ kèm chú thích "Kỳ trước không có dữ liệu" tránh lỗi chia cho 0.
 
-| Khối giao diện | Tên trường / Thành phần | Kiểu dữ liệu | Bắt buộc | Quy tắc hiển thị & Ràng buộc dữ liệu |
-| :--- | :--- | :--- | :---: | :--- |
-| **Thanh tìm kiếm** | Từ khóa tìm kiếm (Search Query) | String | Không | Nhập tên KDL, địa danh, tỉnh thành (VD: "Bà Nà Hills", "Phú Quốc"). Thiết kế dạng viên thuốc (`rounded-full`), viền cam thương hiệu `#F25C22`. Tự động lưu lịch sử tìm kiếm vào LocalStorage. |
-| **Hashtag gợi ý** | Chip xu hướng (Trending Tags) | List Tag | Không | Các hashtag hot bấm tìm kiếm tức thì: `#BàNàHills`, `#VinWonders`, `#SunWorldFansipan`, `#CầuVàng`. |
-| **Bộ lọc Tập đoàn** | Tập đoàn (Corporation) | Multi-select Dropdown / Checkbox | Không | Danh sách Tập đoàn: Sun World, VinWonders, NovaDreams, TTC World... Có quy tắc gộp các phân hệ trực thuộc (ví dụ Sun World và Sun World Bà Nà được chuẩn hóa thành 1 mục `Sun World`). |
-| **Bộ lọc Ngày & Khách** | Ngày sử dụng (Usage Date) | Date Picker | Không | **Mặc định để trống**, không bắt buộc nhập. Nằm chung 1 dòng với Số lượng khách trên Desktop. |
-| | Số lượng khách (Pax Count) | Number / Popover | Không | **Mặc định là 1 khách**. Popover bung nổi bên dưới (căn lề phải thẳng hàng Trigger Box), nền trắng, bo góc 16px, shadow-xl, chiều cao tối đa `max-height: 280px` có thanh cuộn dọc. Chia 4 đối tượng: Người lớn (Cao trên 1m4), Trẻ em (1m - 1m4), Người cao tuổi ($\ge 60$ tuổi), Em bé (Dưới 1m - Miễn phí). |
-| **Sắp xếp xu hướng** | Tiêu chí sắp xếp (Sort By) | Select Box | Có | 4 giá trị mặc định: `Phổ biến nhất` (Default), `Mới nhất`, `Giá từ thấp đến cao`, `Giá từ cao đến thấp`. |
+**3. Biểu đồ xu hướng Doanh thu đa kênh (Multi-channel Trend Chart)**
+* Đường biểu diễn doanh thu theo thời gian phân tách 4 kênh: Kênh Đại lý B2B, Kênh CTV/KOL Affiliate, Kênh Booking B2C, Kênh Bán nội bộ.
+* Đường tổng hợp toàn hệ thống (Total Revenue).
 
-**3. Thẻ Khu du lịch (Card KDL Product Display)**
-* *Ảnh đại diện (Thumbnail)*: Tỷ lệ 16:9, bo góc 16px, hiệu ứng zoom nhẹ khi hover.
-* *Logo thương hiệu*: Đặt tại góc trên bên trái card (Logo Sun World, VinWonders...).
-* *Tên Khu du lịch*: Chữ đậm `#0F172A`, font size 16px.
-* *Địa điểm*: Tỉnh/Thành phố (Đà Nẵng, Phú Quốc, Nha Trang, Tây Ninh...).
-* *Mức giá hiển thị*:
-  * Giá từ (Giá Net đại lý): Số tiền đậm màu cam `#F25C22` (VD: `Từ 605.000 đ`).
-  * Giá niêm yết: Số tiền gạch ngang màu xám `#94A3B8` (VD: `650.000 đ`).
-* *Tỷ lệ hoa hồng / Chiết khấu*: Badge xanh ngọc hoặc cam nhạt (VD: `Hoa hồng tới 15%`).
-* *Nút hành động*: Nút "Đặt vé ngay" chuyển hướng sang `booking.html?dest={destId}`.
+**4. Bảng xếp hạng Top Doanh thu Đối tác**
+* Thứ hạng (Top ranking: 1, 2, 3...).
+* Mã đối tác, Tên đại lý / KOL, Kênh bán hàng.
+* Sản lượng vé tiêu thụ trong kỳ lọc.
+* Tổng doanh thu đạt được (VNĐ).
+* Tốc độ tăng trưởng so với kỳ trước (%).
+* Trạng thái đơn hàng & Tỷ lệ phân bổ (Thành công, Đã hủy, Hoàn tiền).
+
+**5. Bộ lọc thời gian**
+* Tag select chọn nhanh: **7 ngày**, **30 ngày**, **Tháng này**.
+* Tag chọn theo Quý: **Quý 1**, **Quý 2**, **Quý 3**, **Quý 4**.
+* Tùy chỉnh: **Date picker** cho phép chọn khoảng ngày linh hoạt.
 
 ---
 
-### **3.1.2. Màn hình Chi tiết đặt vé (Booking Detail)**
+### **3.1.2. Báo cáo Phân tích Chuyên sâu (Advanced Analytics)**
 
 **1. Mục đích**
-Màn hình nghiệp vụ trung tâm cho phép Đại lý chọn Nhà cung cấp (Kho Techera vs Đối tác), chọn Ngày sử dụng với chính sách phụ thu linh hoạt, chọn Gói dịch vụ phân tầng, chọn Nhà hàng buffet & Khung giờ ăn, tùy chỉnh mức chiết khấu hoa hồng bán cho khách và kiểm soát dòng tiền đơn hàng.
+Cung cấp công cụ phân tích kinh doanh đa chiều, đánh giá tỷ trọng đóng góp của từng kênh bán hàng, từng nhân sự kinh doanh, từng khu du lịch và từng tập đoàn cung cấp dịch vụ vào tổng doanh thu, lợi nhuận gộp và sản lượng vé.
 
-**2. Thông tin dữ liệu đầu vào & Cấu trúc 4 Tiers Gói dịch vụ**
+**2. Ma trận phụ thuộc Bộ lọc phân tầng (Cascading Filter Logic)**
 
-| Phân tầng (Tier) | Tên trường / Thành phần | Kiểu dữ liệu | Bắt buộc | Quy tắc hiển thị & Ràng buộc dữ liệu |
-| :--- | :--- | :--- | :---: | :--- |
-| **Nhà cung cấp** | Nhà cung cấp vé (Supplier) | Radio / Modal | Có | • `Kho nội bộ Techera`: Giá Net đại lý thấp hơn 2 - 4%, ưu tiên xuất vé tức thì từ kho dự trữ.<br>• `Đối tác KDL`: API kết nối trực tiếp cổng Tập đoàn. Nút đổi NCC hỗ trợ Modal/Drawer responsive. |
-| **Ngày sử dụng** | Ngày sử dụng dịch vụ | Inline Calendar | Có | Lịch trực quan chọn ngày. Bấm vào tiêu đề tháng (VD: `Tháng 11/2026`) mở Popover bánh xe 2 cột (Month & Year picker) chọn nhanh tháng năm. |
-| **Tier 1: Nhóm DV** | Nhóm dịch vụ (Service Group) | Tab Buttons | Có | 3 nhóm: `Vé vào cổng/Cáp treo (entrance)`, `Combo Cáp & Buffet (combo-buffet)`, `Chỉ Buffet ẩm thực (buffet-only)`. |
-| **Tier 2: Thị trường** | Thị trường khách (Market Region) | Tab Buttons | Có | 3 phân vùng: `Địa phương (local)`, `Ngoại tỉnh/Toàn quốc (domestic)`, `Quốc tế (international/korea/china)`. |
-| **Tier 3: Gói vé** | Danh sách gói vé khớp tùy chọn | Accordion Card | Có | Tiêu đề gói vé, tóm tắt điều kiện, số lượng allotment còn lại trong ngày. Nút `[Đổi]` cho phép chuyển đổi nhanh gói vé. |
-| **Tier 4: Dining** | Nhà hàng buffet & Khung giờ | Radio Grid | Điều kiện | Bắt buộc khi gói vé thuộc nhóm ẩm thực (`combo-buffet` hoặc `buffet-only`):<br>• *Nhà hàng*: Four Seasons, Beer Plaza, Taiga, Arapang... (kèm chênh lệch giá nếu có).<br>• *Khung giờ ăn*: 11:00 - 12:30, 12:30 - 14:00, 14:00 - 15:30. Khung giờ hết chỗ (Capacity = 0) bị vô hiệu hóa (disabled). |
-
-**3. Cấu hình Đối tượng vé & Thuật toán Chiết khấu hoa hồng đại lý**
-
-Mỗi thẻ đối tượng vé (Người lớn, Trẻ em, Người cao tuổi) được thiết kế đồng nhất theo bố cục 3 hàng tinh gọn:
-
-* **Hàng 1 — Đơn giá tóm tắt (Cố định không đổi)**:
-  * Bên trái: Tên đối tượng vé (chữ đậm `#0F172A`) kèm điều kiện chiều cao/độ tuổi (màu cam).
-  * Bên phải:
-    $$\text{Thẻ hiển thị Giá Net (Cố định): } <\text{div class="text-xs font-bold text-[\#0F172A]"}> P_{\text{net}} \text{ đ} </\text{div}>$$
-    Bên dưới là Giá niêm yết gạch ngang:
-    $$\text{Hiển thị nếu } P_{\text{niêm yết}} > P_{\text{net}}: <\text{div class="text-[10px] text-[\#94A3B8] line-through"}> P_{\text{niêm yết}} \text{ đ} </\text{div}>$$
-  * **Quy tắc bất biến (Invariable Rule)**: Thẻ giá tại Hàng 1 này **TUYỆT ĐỐI KHÔNG THAY ĐỔI** khi Đại lý kéo thanh trượt chiết khấu khách hàng. Giá Net và Giá niêm yết là thuộc tính gốc của vé tại ngày sử dụng.
-
-* **Hàng 2 — Số lượng & Giá thực nhận / vé (Giá bán cho khách)**:
-  * Bên trái: Bộ nút tăng giảm số lượng: Nút `[-]` (24x24px viền cam), ô số lượng (chữ đậm), nút `[+]` (24x24px nền cam đặc).
-  * Bên phải:
-    * Nhãn `GIÁ THỰC NHẬN / VÉ` đi kèm nút bấm tương tác `[Áp niêm yết]`: Thẻ `<button>` có `cursor-pointer`, hiệu ứng hover cam đậm. Cho phép click để reset riêng giá bán của từng dòng đối tượng về đúng $P_{\text{niêm yết}}$.
-    * Ô nhập giá bán: Cho phép nhập tay giá bán thực tế thu của khách.
-
-* **Hàng 3 — Mức giảm & Thành tiền**:
-  * Bên trái: Badge trung tính hiển thị mức giảm trừ: `Giảm: {Tiền giảm} đ/vé`.
-  * Bên phải: `Thành tiền: {Số lượng × Giá thực nhận} đ` (Số tiền màu cam đậm `#F25C19`).
-
-* **Quy tắc Thuật toán Chiết khấu Khách hàng từ Hoa hồng Đại lý**:
-  * Đại lý tùy chỉnh tỷ lệ chiết khấu $D\%$ ($0 \le D \le 100$, số nguyên).
-  * Biên hoa hồng của Đại lý:
-    $$\text{Margin} = P_{\text{niêm yết}} - P_{\text{net}}$$
-  * Số tiền chiết khấu giảm cho khách hàng:
-    $$\text{Tiền giảm} = \left\lfloor \frac{\text{Margin} \times D}{100 \times 1000} \right\rfloor \times 1000 \quad (\text{Làm tròn xuống bội số 1.000 đ})$$
-  * Giá thực nhận / vé bán ra cho khách:
-    $$P_{\text{thực nhận}} = P_{\text{niêm yết}} - \text{Tiền giảm}$$
-  * Ràng buộc sàn chống bán phá giá / bán lỗ (Price Floor Validation):
-    $$P_{\text{thực nhận}} \ge P_{\text{net}}$$
-    *Nếu người dùng nhập tay giá thực nhận nhỏ hơn $P_{\text{net}}$, hệ thống lập tức hiển thị cảnh báo đỏ: "Không được thấp hơn giá Net sàn: ... đ" và vô hiệu hóa nút Tiếp tục thanh toán.*
-
-* **Quy tắc Phụ thu theo Ngày sử dụng (Date Price Policy)**:
-  * Ngày thường (Thứ 2 đến Thứ 6): Hệ số $\text{Multiplier} = 1.0$.
-  * Ngày cuối tuần (Thứ 7, Chủ Nhật): Phụ thu $+8\%$ ($\text{Multiplier} = 1.08$).
-  * Ngày Lễ Tết (20/11, 24/12, các ngày Lễ Quốc gia): Phụ thu $+15\%$ ($\text{Multiplier} = 1.15$).
-  * Ngày cấm đặt / Bảo trì cáp treo: Cố định ngày 25 hàng tháng khóa đặt vé.
-
-* **Các chức năng hành động**:
-  * *Nút [Lưu đơn nháp]*: Lưu toàn bộ thông tin cấu hình vé vào CSDL với trạng thái `Đơn nháp (Draft)` và hiển thị ngay trên màn hình Danh sách đơn hàng.
-  * *Nút [Thêm vào giỏ hàng]*: Thêm vé vào giỏ hàng kèm hiệu ứng bay nổi (Fly-to-cart animation), cập nhật badge số lượng giỏ hàng.
-  * *Nút [TIẾP TỤC THANH TOÁN]*: Kiểm tra hợp lệ dữ liệu và chuyển trực tiếp sang màn hình Xác nhận đơn hàng.
-
----
-
-### **3.1.3. Màn hình Giỏ hàng B2B (Cart Management)**
-
-**1. Mục đích**
-Quản lý danh sách các gói vé Đại lý đã lựa chọn, cho phép đặt cùng lúc nhiều khu du lịch, kiểm tra tồn kho allotment và thanh toán gộp.
-
-**2. Danh sách trường dữ liệu & Quy tắc xử lý**
-* *Bảo toàn dữ liệu*: Lưu trữ vĩnh viễn trong CSDL / LocalStorage, không bị mất khi tải lại trang (F5).
-* *Bảo lưu mức chiết khấu*: Giữ nguyên tỷ lệ chiết khấu $D\%$ và đơn giá thực nhận đã tùy chỉnh từ trang chi tiết.
-* *Checkbox chọn thanh toán*: Cho phép chọn tất cả (Select All) hoặc tích chọn từng mục để thanh toán riêng lẻ.
-* *Chỉnh sửa số lượng*: Tăng giảm số lượng trực tiếp trong giỏ hàng, tự động kiểm tra giới hạn tồn kho (Stock limit).
-* *Xóa mục*: Cho phép xóa từng mục vé hoặc làm trống giỏ hàng.
-* *Tổng tiền giỏ hàng*:
-  $$\text{Tổng thanh toán} = \sum_{i \in \text{Checked}} (\text{Số lượng}_i \times P_{\text{thực nhận}, i})$$
-
----
-
-### **3.1.4. Màn hình Xác nhận đơn hàng & Thanh toán (Checkout & Payment)**
-
-**1. Mục đích**
-Màn hình xác nhận thông tin khách hàng nhận vé, thông tin xuất hóa đơn VAT, kiểm tra đối soát số dư ví / hạn mức công nợ và hoàn tất thanh toán.
-
-**2. Bố cục giao diện & Bảng trường dữ liệu**
-
-* **Chuẩn phong cách thiết kế Monochrome + Brand Accent**:
-  * Nền tổng thể: `#F8FAFC`, card trắng `#FFFFFF`, viền xám mảnh `#E2E8F0`.
-  * Điểm nhấn cam thương hiệu `#F25C22` chỉ áp dụng cho nút hành động chính, tổng tiền thanh toán và viền phương thức thanh toán đang chọn.
-  * Bỏ toàn bộ icon trang trí rườm rà; các thông tin thị trường, nhà hàng, ngày dùng hiển thị dạng dòng trung tính ngăn cách bởi dấu chấm `•`.
-
-| Cột hiển thị | Khối chức năng | Tên trường dữ liệu | Kiểu dữ liệu | Bắt buộc | Quy tắc kiểm tra tính hợp lệ (Validation) |
-| :--- | :--- | :--- | :--- | :---: | :--- |
-| **Cột trái** | **Thông tin khách hàng** | Họ và tên khách hàng | String | Có | Tối thiểu 2 từ, viết hoa chữ cái đầu. |
-| | | Số điện thoại | String | Có | Đúng định dạng số điện thoại Việt Nam (10 chữ số, đầu 03, 05, 07, 08, 09). |
-| | | Email nhận vé | Email | Có | Đúng định dạng email chuẩn RFC để nhận mã vé QR điện tử. |
-| | | CCCD / Hộ chiếu | String | Điều kiện | Bắt buộc khi đặt vé thị trường Địa phương hoặc vé Người cao tuổi. |
-| | | Ghi chú đơn hàng | Text | Không | Yêu cầu đặc biệt của khách hàng (chế độ ăn, xe lăn...). |
-| | | Chọn khách quen CRM | Popover | Không | Cho phép click chọn nhanh khách hàng từ danh bạ CRM để tự động điền form. |
-| | **Hóa đơn điện tử VAT** | Nhu cầu xuất hóa đơn | Switch | Có | Mặc định Tắt (Off). Khi bật On, mở khối nhập thông tin công ty. |
-| | *(Khi bật xuất HĐ)* | Tên công ty / Doanh nghiệp | String | Có | Tên đầy đủ trên đăng ký kinh doanh. |
-| | | Mã số thuế (MST) | String | Có | Chuỗi 10 hoặc 13 số hợp lệ theo chuẩn Tổng cục Thuế. |
-| | | Địa chỉ doanh nghiệp | String | Có | Địa chỉ trụ sở chính đăng ký thuế. |
-| | | Email nhận hóa đơn điện tử | Email | Có | Email phòng kế toán nhận file hóa đơn điện tử XML/PDF. |
-| | **Chi tiết vé đặt mua** | Thông tin vé & dịch vụ | Display | - | Tên KDL, Tên gói vé, Dòng thông tin phụ: `{Thị trường} • {Nhà hàng} • {Khung giờ} • Ngày dùng: {dd/mm/yyyy}`. |
-| | **Phương thức thanh toán**<br>*(Nằm ngay dưới Chi tiết vé)* | 1. Ví điện tử B2B (Techera Wallet) | Radio | - | Thanh toán tức thì bằng số dư ví nạp trước. Hệ thống kiểm tra: $\text{Số dư ví} \ge \text{Giá vốn Net đơn hàng}$. |
-| | | 2. Hạn mức công nợ (Credit Line) | Radio | - | Ghi nợ vào tài khoản đại lý. Kiểm tra: $\text{Hạn mức khả dụng} \ge \text{Giá vốn Net}$. |
-| | | 3. Cổng Bank Hub (VietQR tự động) | Radio | - | Hiển thị mã VietQR động có sẵn số tiền và mã đơn để quét thanh toán qua App Ngân hàng. |
-| | | 4. Thẻ quốc tế / ATM nội địa | Radio | - | Chuyển tiếp cổng thanh toán bảo mật thẻ Visa/Mastercard/JCB. |
-| **Cột phải** | **Tóm tắt thanh toán** | Tổng tiền bán khách | Currency | - | Tổng giá trị thực nhận thu từ khách hàng. |
-| | | Giá vốn Net đại lý | Currency | - | Số tiền đại lý phải thanh toán cho Techera/Đối tác. |
-| | | Lợi nhuận tạm tính | Currency | - | $\text{Lợi nhuận} = \text{Tổng tiền khách} - \text{Giá vốn Net}$. |
-| | | Số tiền thanh toán cuối cùng | Currency | - | Hiển thị số to đậm màu `#0F172A`, điểm nhấn cam `#F25C22`. |
-| | **Nút thanh toán** | [XÁC NHẬN & THANH TOÁN] | Button | - | Nút cam full-width. Khi bấm, hệ thống khóa màn hình, trừ tiền ví/công nợ, sinh mã đơn `ORD-YYMMDD-XXXX`, tạo mã vé QR và chuyển sang trang E-ticket. |
-
----
-
-### **3.1.5. Màn hình Vé điện tử E-ticket & Dịch vụ QR (Customer QR)**
-
-**1. Mục đích**
-Hiển thị giao diện vé điện tử dành cho khách hàng sử dụng khi check-in tại cổng kiểm soát cáp treo và nhà hàng ẩm thực của KDL.
-
-**2. Thông tin hiển thị & Tiện ích**
-* *Header*: Tên Khu du lịch, Mã đơn hàng, Ngày sử dụng dịch vụ, Trạng thái đơn.
-* *Thông tin khách hàng*: Tên người nhận vé, Số điện thoại.
-* *Khối mã QR từng vé*: Mỗi vé tương ứng với một mã QR/Barcode riêng biệt kèm số seri duy nhất, loại đối tượng (Người lớn, Trẻ em, Cao tuổi) và thông tin dịch vụ đi kèm (Cáp treo khứ hồi, Buffet trưa Four Seasons...).
-* *Trạng thái vé con*: `Chưa sử dụng`, `Đã qua cổng`, `Đã hủy`, `Chờ hoàn`.
-* *Công cụ hành động*:
-  * Tải ảnh vé QR (Download Image/PDF).
-  * Gửi vé qua Email / Zalo cho khách hàng.
-  * In vé trực tiếp ra khổ A4 / POS 80mm.
-
----
-
-## **3.2. PHÂN HỆ QUẢN LÝ ĐƠN HÀNG & YÊU CẦU HOÀN/HỦY**
-
-### **3.2.1. Quản lý Danh sách đơn hàng (Orders Management)**
-
-**1. Mục đích**
-Cung cấp công cụ quản lý toàn bộ vòng đời đơn hàng đặt vé phát sinh từ tất cả các kênh bán (Đại lý B2B, Website B2C, CTV Affiliate, Bán nội bộ).
-
-**2. Bảng trường dữ liệu danh sách đơn hàng**
-
-| Tên cột / Trường dữ liệu | Kiểu dữ liệu | Ý nghĩa & Quy tắc hiển thị |
+| Lựa chọn Kênh bán | Lựa chọn Phân loại con (Loại) | Danh sách Nhân viên phụ trách khả dụng |
 | :--- | :--- | :--- |
-| **Mã đơn hàng** | String (PK) | Mã chuẩn hệ thống: `ORD-YYMMDD-XXXX` (VD: `ORD-261120-8392`). Có nút copy nhanh. |
-| **Thời gian tạo** | Datetime | Giờ, Ngày/Tháng/Năm tạo đơn hàng (VD: `14:32 20/11/2026`). |
+| **Website B2C** | Booking (Khách lẻ tự đặt) | *(Khóa trống - Không hiển thị)* |
+| **Website B2C** | App Mobile | *(Khóa trống - Không hiển thị)* |
+| **Website B2C** | CTV / Affiliate | Danh sách các CTV / KOL |
+| **Đại lý (TA B2B)** | *(Khóa trống - Bỏ qua)* | Danh sách Tên các Đại lý B2B |
+| **Nội bộ** | Sale Direct | Danh sách Nhân viên Kinh doanh (Sale Admin) |
+| **Nội bộ** | M.A (Quản trị kho) | *(Khóa trống - Không hiển thị)* |
+
+**3. Nhóm Biểu đồ phân tích kinh doanh**
+* *Lợi nhuận đóng góp (Gross Profit by Channel)*: Biểu đồ thanh ngang thể hiện số tiền lợi nhuận gộp và tỷ trọng phần trăm theo từng kênh bán.
+* *Doanh thu đóng góp (Revenue Contribution)*: So sánh doanh số thuần giữa các đối tác và kênh phân phối.
+* *Tỷ lệ sản lượng theo Vé (Ticket SKU Volume)*: Đo lường cơ cấu số lượng vé bán ra của từng loại vé (Cáp treo, Combo Buffet, Vé trẻ em, Vé người lớn).
+* *Doanh thu theo Khu du lịch (Site Revenue)*: Doanh thu chi tiết tại từng KDL (Bà Nà Hills, Fansipan, Núi Bà Đen, Phú Quốc, VinWonders Nha Trang...).
+* *Cơ cấu doanh thu theo Tập đoàn (Donut Chart)*: Tỷ trọng phần trăm đóng góp giữa Sun World, VinWonders, NovaDreams, TTC World...
+
+---
+
+### **3.1.3. Báo cáo Hiệu quả Kinh doanh (Business P&L Report)**
+
+**1. Mục đích**
+Báo cáo tài chính quản trị kinh doanh phân tích kết quả hoạt động kinh doanh (P&L), đối soát tổng thể giữa Doanh thu bán ra cho khách ($R$), Chi phí giá vốn Net phải trả cho Tập đoàn đối tác ($C$), Lợi nhuận gộp (Gross Profit) và Tỷ suất sinh lời (Profit Margin).
+
+**2. Bảng chỉ tiêu phân tích tài chính**
+
+| Chỉ tiêu tài chính | Công thức xác định | Ý nghĩa quản trị |
+| :--- | :--- | :--- |
+| **Doanh thu thuần ($R$)** | $$R = \sum P_{\text{thực nhận}} \times \text{Số lượng}$$ | Tổng số tiền thu thực tế từ khách hàng/đại lý. |
+| **Giá vốn Net ($C$)** | $$C = \sum P_{\text{net}} \times \text{Số lượng}$$ | Tổng nghĩa vụ thanh toán cho KDL đối tác. |
+| **Lợi nhuận gộp (Gross Profit)** | $$\text{Margin} = R - C$$ | Chênh lệch thặng dư giữa giá bán và giá vốn. |
+| **Tỷ suất lợi nhuận gộp (%)** | $$\text{Margin \%} = \frac{R - C}{R} \times 100\%$$ | Hiệu quả sinh lời trên mỗi đồng doanh thu. |
+| **Doanh thu trung bình/vé (AOV)** | $$\text{AOV} = \frac{R}{\text{Tổng số vé bán}}$$ | Đơn giá bình quân trên mỗi vé phát hành. |
+
+**3. Quy tắc phân tích đa chiều**
+* Tổng hợp số liệu theo chu kỳ: Theo Tháng, Theo Quý, Lũy kế năm (YTD) và So sánh cùng kỳ năm trước (YoY).
+* Bảng kê chi tiết phân bổ lợi nhuận theo từng Khu du lịch (Site) và từng Tập đoàn.
+* Hỗ trợ xuất dữ liệu ra file Excel phục vụ kiểm toán nội bộ và báo cáo tài chính quản trị.
+
+---
+
+## **3.2. MENU ĐƠN HÀNG**
+
+### **3.2.1. Đặt vé (Booking Engine)**
+
+#### **A. Khám phá KDL & Catalog sản phẩm**
+* *Thanh tìm kiếm*: Nhập từ khóa tên KDL, địa danh (thiết kế dạng viên thuốc `rounded-full`, viền cam `#F25C22`). Tự động lưu lịch sử tìm kiếm vào LocalStorage.
+* *Hashtag gợi ý*: Các chip xu hướng `#BàNàHills`, `#VinWonders`, `#SunWorldFansipan` bấm tìm nhanh.
+* *Bộ lọc Tập đoàn*: Đa chọn Checkbox, gộp các KDL con về chung 1 Tập đoàn (Sun World Bà Nà gom thành Sun World).
+* *Bộ lọc Ngày sử dụng & Khách (Chung 1 dòng trên Desktop)*:
+  * **Ngày sử dụng**: Mặc định để trống, không bắt buộc nhập.
+  * **Số lượng khách**: Mặc định là 1 khách. Popover bung nổi bên dưới căn lề phải (cao tối đa 280px, bo góc 16px, shadow-xl) chia 4 đối tượng: Người lớn, Trẻ em, Người cao tuổi, Em bé.
+* *Sắp xếp xu hướng*: `Phổ biến nhất` (Default), `Mới nhất`, `Giá từ thấp đến cao`, `Giá từ cao đến thấp`.
+* *Thẻ Khu du lịch*: Ảnh đại diện 16:9, logo thương hiệu, tên KDL, địa điểm, Mức giá "Từ {Giá Net} đ", Giá niêm yết gạch ngang, Tỷ lệ hoa hồng % và nút "Đặt vé ngay".
+
+#### **B. Chi tiết đặt vé & Cấu hình chiết khấu**
+* *Nhà cung cấp*: Cho phép chọn `Kho nội bộ Techera` (giá Net thấp hơn 2-4%, ưu tiên xuất vé) hoặc `Đối tác KDL` (API trực tiếp Tập đoàn).
+* *Ngày sử dụng & Chính sách phụ thu (Date Price Policy)*:
+  * Bấm vào tiêu đề tháng mở Popover bánh xe 2 cột (Month & Year picker) chọn nhanh.
+  * *Ngày thường*: Multiplier = $1.0$.
+  * *Cuối tuần (T7, CN)*: Phụ thu $+8\%$ (Multiplier = $1.08$).
+  * *Ngày Lễ Tết (20/11, 24/12...)*: Phụ thu $+15\%$ (Multiplier = $1.15$).
+  * *Ngày cấm đặt*: Ngày 25 hàng tháng khóa đặt vé do KDL bảo trì.
+* *Cấu trúc 4 Tiers Gói dịch vụ*:
+  * **Tier 1 (Nhóm DV)**: Vé cáp treo (`entrance`), Combo Cáp & Buffet (`combo-buffet`), Chỉ Buffet (`buffet-only`).
+  * **Tier 2 (Thị trường)**: Địa phương (`local`), Ngoại tỉnh/Toàn quốc (`domestic`), Quốc tế (`international`).
+  * **Tier 3 (Gói vé)**: Danh sách gói vé, Allotment tồn kho, nút `[Đổi]`.
+  * **Tier 4 (Dining)**: Chọn Nhà hàng Buffet (Four Seasons, Beer Plaza...) và Khung giờ ăn (11:00-12:30, 12:30-14:00, 14:00-15:30).
+* *Thẻ đối tượng vé 3 hàng tinh gọn*:
+  * **Hàng 1 (Cố định không đổi)**:
+    * Trái: Tên đối tượng vé + Điều kiện chiều cao/độ tuổi.
+    * Phải: Thẻ Giá Net đậm đen `<div class="text-xs font-bold text-[#0F172A]">${formatMoney(config.netPrice)} đ</div>` và Giá niêm yết gạch ngang bên dưới. **Tuyệt đối không đổi khi chỉnh chiết khấu**.
+  * **Hàng 2 (Số lượng & Giá bán khách)**:
+    * Trái: Nút `[-]`, ô số lượng, nút `[+]` viền cam 24x24px.
+    * Phải: Nhãn `GIÁ THỰC NHẬN / VÉ` + nút `[Áp niêm yết]` (button tương tác reset riêng dòng đó về giá niêm yết) + Ô nhập giá bán khách.
+  * **Hàng 3**: Badge `Giảm: {Tiền giảm} đ/vé` và `Thành tiền: {Số lượng × Giá thực nhận} đ`.
+* *Thuật toán Chiết khấu Hoa hồng Đại lý*:
+  $$\text{Biên hoa hồng} = P_{\text{niêm yết}} - P_{\text{net}}$$
+  $$\text{Tiền giảm} = \left\lfloor \frac{\text{Biên hoa hồng} \times D}{100 \times 1000} \right\rfloor \times 1000 \quad (\text{Làm tròn xuống bội số 1.000 đ})$$
+  $$P_{\text{thực nhận}} = P_{\text{niêm yết}} - \text{Tiền giảm}$$
+  * **Ràng buộc sàn (Price Floor)**: Bắt buộc $P_{\text{thực nhận}} \ge P_{\text{net}}$. Nếu nhập thấp hơn giá Net, hệ thống hiển thị cảnh báo đỏ và chặn thanh toán.
+* *Hành động*: Nút "Lưu đơn nháp" (lưu vào CSDL với trạng thái Draft), "Thêm vào giỏ hàng" (Fly-to-cart animation), "TIẾP TỤC THANH TOÁN".
+
+#### **C. Quản lý Giỏ hàng B2B**
+* Lưu trữ `localStorage` vĩnh viễn, F5 không mất.
+* Bảo lưu toàn bộ mức chiết khấu $D\%$ và giá thực nhận đã tùy chỉnh từ trang chi tiết.
+* Tích chọn thanh toán gộp, chỉnh sửa số lượng, kiểm tra giới hạn Allotment tồn kho.
+
+#### **D. Xác nhận đơn hàng & Cổng thanh toán**
+* Bảng màu Monochrome + Brand Accent (`#F8FAFC` nền, card trắng viền `#E2E8F0`, điểm nhấn cam `#F25C22`).
+* Cột trái:
+  * Thông tin khách nhận vé: Họ tên, SĐT, Email (bắt buộc nhận QR), CCCD, Ghi chú, Nút chọn nhanh khách quen CRM.
+  * Hóa đơn VAT: Switch bật/tắt xuất hóa đơn (Tên công ty, MST, Địa chỉ, Email nhận HĐ).
+  * Chi tiết vé đặt mua: Dòng thông tin trung tính phân cách bởi dấu chấm `•`.
+  * Phương thức thanh toán (Đặt ngay dưới Chi tiết vé): Ví điện tử B2B, Hạn mức công nợ Credit, Cổng Bank Hub VietQR tự động, Thẻ quốc tế/nội địa.
+* Cột phải: Tóm tắt thanh toán, Tổng tiền thu khách, Giá vốn Net thanh toán, Lợi nhuận tạm tính, Nút [XÁC NHẬN & THANH TOÁN] trừ ví/công nợ và sinh mã đơn hàng `ORD-YYMMDD-XXXX`.
+
+#### **E. Vé điện tử E-ticket & Dịch vụ QR**
+* Hiển thị E-Ticket: Tên KDL, Mã đơn, Ngày dùng, Danh sách mã QR/Barcode từng vé, mã seri độc lập, đối tượng vé.
+* Tiện ích: Tải ảnh vé QR, Gửi qua Email, Gửi qua Zalo, In vé trực tiếp.
+
+---
+
+### **3.2.2. Danh sách đơn hàng (Orders Management)**
+
+**1. Mục đích**
+Quản lý toàn diện vòng đời các đơn hàng đặt vé từ tất cả các kênh bán, cung cấp công cụ tra cứu, xem chi tiết, xuất vé và kiểm soát tài chính đơn hàng.
+
+**2. Bảng trường dữ liệu Danh sách đơn hàng**
+
+| Tên trường dữ liệu | Kiểu dữ liệu | Ý nghĩa & Quy tắc hiển thị |
+| :--- | :--- | :--- |
+| **Mã đơn hàng** | String (PK) | Mã chuẩn: `ORD-YYMMDD-XXXX` (VD: `ORD-261120-8392`). Có nút copy nhanh. |
+| **Thời gian tạo** | Datetime | Giờ, Ngày/Tháng/Năm tạo đơn hàng (`HH:mm dd/mm/yyyy`). |
 | **Kênh bán / Nguồn** | Badge | `Đại lý B2B`, `Website B2C`, `CTV / KOL`, `Nội bộ (Sale/MA)`. |
 | **Khách hàng** | String | Họ tên khách hàng kèm Số điện thoại và Email liên hệ. |
-| **Khu du lịch & Vé** | String | Tên KDL, tên gói dịch vụ và tổng số lượng vé (VD: `Sun World Bà Nà Hills - Combo Cáp & Buffet (3 vé)`). |
-| **Ngày sử dụng** | Date | Ngày khách hàng sử dụng vé tại KDL (`dd/mm/yyyy`). |
-| **Tổng tiền thu khách** | Currency | Tổng số tiền thu của khách hàng theo giá thực nhận. |
+| **Khu du lịch & Vé** | String | Tên KDL, tên gói dịch vụ và tổng số lượng vé. |
+| **Ngày sử dụng** | Date | Ngày khách hàng sử dụng dịch vụ tại KDL (`dd/mm/yyyy`). |
+| **Tổng tiền thu khách** | Currency | Tổng giá trị thực nhận thu từ khách hàng theo đơn giá chiết khấu. |
 | **Giá vốn Net** | Currency | Chi phí giá vốn đại lý thanh toán cho hệ thống. |
 | **Lợi nhuận gộp** | Currency | Chênh lệch giữa Doanh thu thu khách và Giá vốn Net. |
 | **Hình thức thanh toán** | Badge | `Ví điện tử`, `Hạn mức công nợ`, `Bank Hub VietQR`, `Thẻ tín dụng`. |
 | **Trạng thái đơn hàng** | Badge | 8 trạng thái: `Đơn nháp`, `Chờ thanh toán`, `Đang xử lý`, `Đã xác nhận`, `Đã xuất vé`, `Hoàn thành`, `Đã hủy`, `Hoàn tiền`. |
-| **Hành động** | Action Buttons | Xem chi tiết (Icon con mắt), Tải mã vé QR, Xuất vé ngay, Hủy đơn hàng, Tạo yêu cầu Hoàn/Hủy vé, Xuất hóa đơn. |
+| **Hành động** | Buttons | Xem chi tiết, Tải mã vé QR, Xuất vé ngay, Hủy đơn hàng, Tạo yêu cầu Hoàn/Hủy, Xuất hóa đơn. |
 
-**3. Modal Chi tiết đơn hàng (Order Detail Modal)**
-* Xem thông tin chi tiết từng vé con (Mã ticket ID, Mã vạch Barcode, Đối tượng, Đơn giá niêm yết, Đơn giá Net, Giá bán khách).
-* Nhật ký dòng tiền và thanh toán của đơn hàng (Mã giao dịch ví, Thời gian trừ tiền, Người thực hiện).
+**3. Modal Chi tiết đơn hàng**
+* Hiển thị chi tiết từng vé con (Mã ticket ID, Mã vạch Barcode, Đối tượng, Đơn giá niêm yết, Đơn giá Net, Giá bán khách).
+* Nhật ký giao dịch và thanh toán (Mã giao dịch ví, Thời gian trừ tiền, Người thực hiện).
 * Thông tin xuất hóa đơn VAT đã đăng ký.
 
 ---
 
-### **3.2.2. Quy trình Xử lý Yêu cầu Hoàn/Hủy vé Đa tầng (Refund Requests)**
+### **3.2.3. Hóa đơn (Quản lý Hóa đơn Điện tử VAT)**
+
+**1. Mục đích**
+Quản lý các yêu cầu xuất hóa đơn giá trị gia tăng từ các đơn hàng, kết nối hệ thống hóa đơn điện tử để phát hành và lưu trữ hóa đơn hợp lệ.
+
+**2. Bảng trường dữ liệu Quản lý Hóa đơn VAT**
+* Mã hóa đơn (Invoice ID).
+* Mã đơn hàng liên quan (`ORD-...`).
+* Tên doanh nghiệp nhận hóa đơn, Mã số thuế, Địa chỉ doanh nghiệp.
+* Doanh thu trước thuế (VND).
+* Thuế suất VAT: $8\%$ hoặc $10\%$ tùy quy định của từng loại dịch vụ KDL.
+* Tiền thuế VAT (VND) & Tổng tiền thanh toán trên hóa đơn (VND).
+* Trạng thái hóa đơn: `Chưa xuất (Pending)`, `Đã xuất hóa đơn (Issued)`, `Đã hủy hóa đơn (Cancelled)`.
+* Ngày xuất hóa đơn, Số hóa đơn điện tử chính thức, Ký hiệu hóa đơn.
+* File đính kèm hóa đơn điện tử (PDF và XML).
+
+---
+
+### **3.2.4. CRM (Quản lý Quan hệ Khách hàng)**
+
+**1. Mục đích**
+Lưu trữ hồ sơ khách hàng, phân loại tệp khách (khách lẻ, khách đoàn, hướng dẫn viên du lịch) để tối ưu hóa việc chăm sóc và hỗ trợ đặt vé nhanh.
+
+**2. Bảng trường dữ liệu CRM**
+* Mã khách hàng (CRM ID - VD: `CUST-1092`).
+* Họ và tên khách hàng, Số điện thoại, Email.
+* Số CCCD / Hộ chiếu, Ngày sinh, Quốc tịch.
+* Phân loại khách hàng: `Khách lẻ`, `Khách đoàn`, `Hướng dẫn viên (HDV)`, `Doanh nghiệp`.
+* Tổng chi tiêu lũy kế (Lifetime Value - LTV).
+* Lịch sử các đơn hàng đã đặt.
+* Ghi chú sở thích, thói quen du lịch, dị ứng thực phẩm khi dùng buffet.
+
+---
+
+### **3.2.5. Lịch sử xuất vé (Ticket Issuance Report & Turnstile Audit)**
+
+**1. Mục đích**
+Đối soát từng mã vé phát hành với số liệu thực tế tại cổng kiểm soát vé của Tập đoàn đối tác để phát hiện vé chưa sử dụng, vé lỗi hoặc chênh lệch dữ liệu.
+
+**2. Bảng trường dữ liệu Lịch sử xuất vé**
+* Mã vé điện tử (Ticket Serial / Barcode).
+* Mã đơn hàng liên kết (`ORD-...`).
+* Tên Khu du lịch & Tên gói vé.
+* Phân loại đối tượng vé (Người lớn, Trẻ em, Người cao tuổi).
+* Thời gian xuất vé (Datetime phát hành mã QR).
+* Ngày sử dụng vé đăng ký.
+* Thời gian kích hoạt qua cổng (Scan Datetime tại turnstile của KDL).
+* Trạng thái sử dụng: `Đã sử dụng (Used)`, `Chưa sử dụng (Unused)`, `Hết hạn sử dụng (Expired)`, `Đã thu hồi (Revoked)`.
+* Trạng thái đối soát: `Khớp dữ liệu (Matched)`, `Lệch thời gian`, `Lệch số tiền`.
+
+---
+
+### **3.2.6. Danh sách đơn lỗi (Error Orders Management)**
+
+**1. Mục đích**
+Theo dõi, giám sát và xử lý tập trung toàn bộ các đơn hàng phát sinh sự cố kỹ thuật hoặc nghiệp vụ trong quá trình đặt vé và thanh toán (lỗi kết nối API đối tác, lỗi gạch vé KDL, trừ tiền ví nhưng không xuất được vé, hết tồn kho Allotment...).
+
+**2. Bảng trường dữ liệu Quản lý Đơn lỗi**
+
+| Tên trường dữ liệu | Kiểu dữ liệu | Bắt buộc | Ý nghĩa & Quy tắc kiểm tra |
+| :--- | :--- | :---: | :--- |
+| **Mã đơn hàng lỗi** | String (PK) | Có | Mã đơn hệ thống: `ORD-YYMMDD-XXXX`. |
+| **Thời gian phát sinh** | Datetime | Có | Giờ, ngày/tháng/năm xảy ra lỗi kỹ thuật. |
+| **Đại lý đặt vé** | String | Có | Mã đại lý và Tên đại lý thực hiện giao dịch. |
+| **Khu du lịch & Gói vé** | String | Có | Tên KDL, tên gói dịch vụ và số lượng vé trong đơn. |
+| **Phân loại sự cố (Error Type)** | Badge | Có | • `Lỗi API Đối tác`: Đối tác KDL không phản hồi hoặc trả về mã lỗi.<br>• `Hết Allotment tồn kho`: Vé trong ngày đã bị KDL đóng bán hoặc hết công suất.<br>• `Lỗi gạch vé / Cấp mã QR`: Hệ thống đã trừ tiền nhưng không thể sinh mã QR vé.<br>• `Lỗi thanh toán ngân hàng`: Trừ tiền Bank Hub thất bại hoặc lệch số tiền. |
+| **Số tiền ảnh hưởng** | Currency | Có | Giá vốn Net đã trừ ví hoặc số tiền khách đã chuyển khoản. |
+| **Trạng thái xử lý** | Badge | Có | 4 trạng thái: `Chờ xử lý (Pending)`, `Đang khắc phục (In Progress)`, `Đã xuất bù vé (Resolved)`, `Đã hoàn tiền ngay (Refunded)`. |
+| **Nhật ký lỗi (Error Log Trace)** | Text / JSON | Có | Mã phản hồi HTTP (VD: `500 Internal Error`, `ERR_ALLOTMENT_EXCEEDED`), mô tả chi tiết từ API đối tác. |
+| **Người xử lý & Ghi chú** | String | Không | Nhân viên IT Admin hoặc Sale Admin phụ trách xử lý. |
+
+**3. Quy tắc nghiệp vụ xử lý Đơn lỗi (Business Rules)**
+* **BR-ERR-01 (Tự động hoàn ví khi hết vé)**: Trường hợp API đối tác phản hồi lỗi hết Allotment hoặc từ chối giữ chỗ sau khi hệ thống đã trừ tiền ví, hệ thống tự động kích hoạt lệnh hoàn trả $100\%$ giá vốn Net vào Ví điện tử B2B của Đại lý trong vòng 60 giây và cập nhật trạng thái đơn thành `Đã hoàn tiền`.
+* **BR-ERR-02 (Cơ chế thử lại có kiểm soát - Retry Mechanism)**: Cung cấp nút hành động **[Thử lại (Retry)]** cho IT Admin thực hiện gọi lại API xuất vé đối tác (tối đa 3 lần theo thuật toán Exponential Backoff).
+* **BR-ERR-03 (Bắn cảnh báo khẩn cấp)**: Khi phát sinh đơn lỗi nghiêm trọng (lỗi gạch vé hoặc lỗi trừ tiền sai), hệ thống lập tức gửi thông báo đẩy (Push Notification) đến tài khoản Admin và kênh cảnh báo nội bộ để nhân sự can thiệp trong vòng 5 phút.
+
+---
+
+### **3.2.7. Yêu cầu Hoàn/Hủy vé (Refund Requests Workflow)**
 
 **1. Mục đích**
 Quản lý quy trình kiểm soát chặt chẽ việc hoàn/hủy vé giữa Đại lý, Phòng Kinh doanh, Phòng Kế toán và Tập đoàn đối tác KDL nhằm đảm bảo tính toàn vẹn tài chính, thu hồi mã vé và giảm thiểu rủi ro thất thoát.
 
-**2. Quy trình 4 bước liên phòng ban**
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor AG as Đại lý / Kho MA
-    actor SALE as Phòng Kinh Doanh (Sale Admin)
-    actor CORP as Tập đoàn KDL (Sun / Vin)
-    actor ACC as Phòng Kế Toán (Accountant)
-    
-    AG->>SALE: Tạo yêu cầu Hoàn/Hủy vé (Chọn vé, lý do, đính kèm chứng từ)
-    Note over SALE: Trạng thái: Chờ Kinh doanh thẩm định
-    SALE->>CORP: Kiểm tra điều kiện chính sách & Thực hiện lệnh hủy vé trên Portal KDL
-    CORP-->>SALE: Xác nhận hủy thành công, cung cấp Mã hủy & Mức phạt KDL
-    SALE->>SALE: Nhập phí phạt KDL, tính số tiền hoàn dự kiến
-    SALE->>ACC: Chuyển tiếp hồ sơ sang Kế toán phê duyệt
-    Note over ACC: Trạng thái: Chờ Kế toán đối soát & hoàn tiền
-    ACC->>CORP: Đối soát số tiền hoàn từ Tập đoàn về tài khoản Top-up
-    ACC->>ACC: Xác nhận giá hoàn thực tế, đính kèm Ủy nhiệm chi / Chứng từ
-    ACC->>AG: Phê duyệt hoàn tất: Cộng tiền vào Ví B2B hoặc Hoàn hạn mức công nợ
-    Note over AG: Trạng thái: Đã hoàn tiền (Refunded)
-```
-
-**3. Bảng trường dữ liệu Yêu cầu Hoàn/Hủy vé**
+**2. Bảng trường dữ liệu Yêu cầu Hoàn/Hủy vé**
 
 | Giai đoạn xử lý | Tên trường dữ liệu | Kiểu dữ liệu | Bắt buộc | Quy tắc nghiệp vụ & Ràng buộc |
 | :--- | :--- | :--- | :---: | :--- |
@@ -327,7 +365,7 @@ sequenceDiagram
 | **Bước 2: Kinh doanh duyệt** | Thao tác trên Portal KDL | Checkbox | Có | Xác nhận đã hoàn thành việc thao tác hủy vé vật lý trên Portal của Sun/Vin. |
 | *(Sale Admin thực hiện)* | Mã xác nhận hủy Tập đoàn | String | Có | Mã tham chiếu lệnh hủy trên hệ thống đối tác. |
 | | Phí phạt từ Tập đoàn | Currency | Có | Số tiền phạt KDL trừ lại (VD: $10\%$, $20\%$ hoặc số tiền cố định/vé). |
-| | Số tiền hoàn dự kiến từ KDL | Currency | Tự động | $\text{Hoàn từ KDL} = \text{Giá Net vé} - \text{Phí phạt KDL}$. |
+| | Số tiền hoàn dự kiến từ KDL | Currency | Tự động | $$\text{Hoàn từ KDL} = \text{Giá Net vé} - \text{Phí phạt KDL}$$ |
 | | Số tiền hoàn dự kiến cho ĐL | Currency | Có | Số tiền tính toán trả lại cho Đại lý sau khi khấu trừ phí xử lý (nếu có). |
 | | Trạng thái chuyển tiếp | Select | Có | `Duyệt & Chuyển Kế toán` hoặc `Từ chối yêu cầu` (bắt buộc nhập lý do từ chối). |
 | **Bước 3: Kế toán duyệt** | Đối chiếu tiền hoàn Top-up | Checkbox | Có | Xác nhận Tập đoàn đã cộng tiền hoàn trả vào tài khoản kết nối Top-up. |
@@ -338,130 +376,59 @@ sequenceDiagram
 
 ---
 
-### **3.2.3. Quản lý Danh sách đơn lỗi (Error Orders Management)**
+## **3.3. MENU QUẢN LÝ ĐẠI LÝ**
 
-**1. Mục đích**
-Theo dõi, giám sát và xử lý tập trung toàn bộ các đơn hàng phát sinh sự cố kỹ thuật hoặc nghiệp vụ trong quá trình đặt vé và thanh toán (lỗi kết nối API đối tác, lỗi gạch vé KDL, trừ tiền ví nhưng không xuất được vé, hết tồn kho Allotment...).
+### **3.3.1. Danh sách đại lý (Agencies Management & Tiering)**
 
-**2. Bảng trường dữ liệu Quản lý Đơn lỗi**
+**1. Phân cấp bậc Đại lý & Chính sách giá (Tiering Policy)**
+* **Hạng Kim Cương (Diamond)**: Doanh thu tích lũy $\ge 1$ tỷ/tháng ⟶ Hoa hồng cao nhất, cấp Hạn mức công nợ 200 triệu, hỗ trợ chu kỳ công nợ 30 ngày.
+* **Hạng Vàng (Gold)**: Doanh thu tích lũy $\ge 500$ triệu/tháng ⟶ Hạn mức công nợ 100 triệu, chu kỳ 15 ngày.
+* **Hạng Bạc (Silver)**: Doanh thu tích lũy $\ge 100$ triệu/tháng ⟶ Hạn mức công nợ 30 triệu, chu kỳ 7 ngày.
+* **Hạng Đồng (Bronze)**: Đại lý mới ⟶ Chỉ thanh toán qua Ví điện tử nạp trước, chưa cấp hạn mức công nợ.
 
-| Tên trường dữ liệu | Kiểu dữ liệu | Bắt buộc | Ý nghĩa & Quy tắc kiểm tra |
-| :--- | :--- | :---: | :--- |
-| **Mã đơn hàng lỗi** | String (PK) | Có | Mã đơn hệ thống: `ORD-YYMMDD-XXXX`. |
-| **Thời gian phát sinh** | Datetime | Có | Giờ, ngày/tháng/năm xảy ra lỗi kỹ thuật. |
-| **Đại lý đặt vé** | String | Có | Mã đại lý và Tên đại lý thực hiện giao dịch. |
-| **Khu du lịch & Gói vé** | String | Có | Tên KDL, tên gói dịch vụ và số lượng vé trong đơn. |
-| **Phân loại sự cố (Error Type)** | Badge | Có | • `Lỗi API Đối tác (API Timeout/Error)`: Đối tác KDL không phản hồi hoặc trả về mã lỗi.<br>• `Hết Allotment tồn kho`: Vé trong ngày đã bị KDL đóng bán hoặc hết công suất.<br>• `Lỗi gạch vé / Cấp mã QR`: Hệ thống đã trừ tiền nhưng không thể sinh mã QR vé.<br>• `Lỗi thanh toán ngân hàng`: Trừ tiền Bank Hub thất bại hoặc lệch số tiền. |
-| **Số tiền ảnh hưởng** | Currency | Có | Giá vốn Net đã trừ ví hoặc số tiền khách đã chuyển khoản. |
-| **Trạng thái xử lý** | Badge | Có | 4 trạng thái: `Chờ xử lý (Pending)`, `Đang khắc phục (In Progress)`, `Đã xuất bù vé (Resolved)`, `Đã hoàn tiền ngay (Refunded)`. |
-| **Nhật ký lỗi (Error Log Trace)** | Text / JSON | Có | Mã phản hồi HTTP (VD: `500 Internal Error`, `ERR_ALLOTMENT_EXCEEDED`), mô tả chi tiết từ API đối tác. |
-| **Người xử lý & Ghi chú** | String | Không | Nhân viên IT Admin hoặc Sale Admin phụ trách xử lý. |
-
-**3. Quy tắc nghiệp vụ xử lý Đơn lỗi (Business Rules)**
-* **BR-ERR-01 (Tự động hoàn ví khi hết vé)**: Trường hợp API đối tác phản hồi lỗi hết Allotment hoặc từ chối giữ chỗ sau khi hệ thống đã trừ tiền ví, hệ thống tự động kích hoạt lệnh hoàn trả $100\%$ giá vốn Net vào Ví điện tử B2B của Đại lý trong vòng 60 giây và cập nhật trạng thái đơn thành `Đã hoàn tiền`.
-* **BR-ERR-02 (Cơ chế thử lại có kiểm soát - Retry Mechanism)**: Cung cấp nút hành động **[Thử lại (Retry)]** cho IT Admin thực hiện gọi lại API xuất vé đối tác (tối đa 3 lần theo thuật toán Exponential Backoff).
-* **BR-ERR-03 (Bắn cảnh báo khẩn cấp)**: Khi phát sinh đơn lỗi nghiêm trọng (lỗi gạch vé hoặc lỗi trừ tiền sai), hệ thống lập tức gửi thông báo đẩy (Push Notification) đến tài khoản Admin và kênh cảnh báo nội bộ để nhân sự can thiệp trong vòng 5 phút.
+**2. Bảng trường dữ liệu Quản lý Đại lý**
+* Mã đại lý (PK - VD: `AG1082`).
+* Tên công ty / Đơn vị đại lý.
+* Cấp bậc đại lý (Diamond / Gold / Silver / Bronze).
+* Người đại diện pháp luật, Số điện thoại, Email.
+* Mã số thuế, Địa chỉ trụ sở.
+* Số dư ví điện tử hiện tại (VND).
+* Hạn mức công nợ được cấp (VND) & Dư nợ hiện tại (VND).
+* Trạng thái hoạt động: `Đang hoạt động (Active)`, `Tạm khóa đặt vé (Suspended)`, `Đóng tài khoản (Closed)`.
 
 ---
 
-## **3.3. PHÂN HỆ DÒNG TIỀN, THANH TOÁN & CÔNG NỢ**
-
-### **3.3.1. Quản lý Lịch sử dòng tiền (Cashflow Management)**
+### **3.3.2. Quản lý Nhân viên (Staff & Department Management)**
 
 **1. Mục đích**
-Quản lý tập trung toàn bộ dòng tiền Thu - Chi của hệ thống Kho Tổng, phân loại nghiệp vụ, lập Phiếu Thu/Chi động và quản lý trạng thái xuất hóa đơn.
+Quản lý danh sách nhân sự kinh doanh nội bộ phụ trách mạng lưới Đại lý (Sale PIC) và các tài khoản nhân viên của Đại lý, phân bổ phạm vi quản trị khách hàng và phân quyền thao tác nghiệp vụ theo phòng ban/chi nhánh.
 
-**2. Hệ thống Card chỉ số tổng quan**
-1. *Tổng giao dịch*: Tổng số lượng giao dịch Thu/Chi phát sinh trong khoảng thời gian lọc.
-2. *Tổng thu*: Tổng số tiền thực thu từ các giao dịch thành công.
-3. *Tổng chi*: Tổng số tiền thực chi từ các giao dịch thành công.
-4. *Dự kiến thu*: Tổng các khoản phải thu đang chờ thanh toán.
-5. *Dự kiến chi*: Tổng các khoản phải chi (giá vốn nhập vé, hoa hồng CTV, hoàn tiền chờ duyệt).
-6. *Tỷ lệ hóa đơn*: Tỷ lệ % hóa đơn đã xuất trên tổng đơn có yêu cầu xuất hóa đơn.
-
-**3. Quản lý Danh mục Loại Phiếu Thu / Chi**
-
-| Nhóm | Mã Thu/Chi | Tên loại phiếu | Mã định danh hệ thống (`Tên + Mã`) | Ý nghĩa nghiệp vụ |
-| :--- | :--- | :--- | :--- | :--- |
-| **Thu** | `TOPUP_AG` | Nạp tiền ví Đại lý | `Nạp tiền ví Đại lý TOPUP_AG` | Tiền Đại lý nạp vào ví B2B qua Bank Hub / chuyển khoản. |
-| **Thu** | `REFUND_CORP` | Hoàn tiền từ Tập đoàn | `Hoàn tiền từ Tập đoàn REFUND_CORP` | Tập đoàn KDL hoàn tiền vé hủy về tài khoản kết nối. |
-| **Thu** | `RETAIL_CUST` | Thu tiền Khách lẻ B2C | `Thu tiền Khách lẻ B2C RETAIL_CUST` | Khách lẻ thanh toán mua vé qua Website/App B2C. |
-| **Thu** | `ADJUST_ADD` | Thu điều chỉnh tăng | `Thu điều chỉnh tăng ADJUST_ADD` | Thu bù chênh lệch vé, phạt vi phạm hợp đồng. |
-| **Chi** | `TOPUP_CORP` | Nạp tiền đối tác Tập đoàn | `Nạp tiền đối tác Tập đoàn TOPUP_CORP` | Nạp tiền quỹ Top-up sang tài khoản Sun World / VinWonders. |
-| **Chi** | `REFUND_AG` | Chi hoàn tiền Đại lý | `Chi hoàn tiền Đại lý REFUND_AG` | Hoàn tiền vé hủy về ví hoặc công nợ cho Đại lý. |
-| **Chi** | `REFUND_CUST` | Chi hoàn tiền Khách lẻ | `Chi hoàn tiền Khách lẻ REFUND_CUST` | Hoàn tiền vé cho khách đặt qua kênh B2C. |
-| **Chi** | `COMM_KOL` | Chi hoa hồng CTV/KOL | `Chi hoa hồng CTV/KOL COMM_KOL` | Trả hoa hồng tiếp thị liên kết định kỳ. |
-| **Chi** | `EXP_VOUCHER` | Chi phí mã Voucher | `Chi phí mã Voucher EXP_VOUCHER` | Khấu trừ ngân sách khuyến mãi tài trợ đơn hàng. |
-
-**4. Quy tắc Tạo Phiếu Thu / Chi động (Dynamic Fields Validation)**
-
-Khi Kế toán nhấn **[Tạo phiếu]**, hệ thống hiển thị form nhập liệu động phụ thuộc vào Loại phiếu được chọn:
-* *Nếu chọn `Nạp tiền đối tác (TOPUP_CORP)`*:
-  * Bắt buộc chọn Tập đoàn KDL (Sun World, VinWonders, NovaDreams...). Nếu chọn VinWonders, hiển thị thêm Dropdown chọn Khu du lịch con.
-  * **Ngày chứng từ (Document Date)**: Date Picker, tùy chọn ngày phát sinh chứng từ kế toán.
-  * **Ngày sát hạch (Audit/Verification Date)**: Date Picker, tùy chọn ngày kiểm tra đối soát.
-  * **Quy tắc ràng buộc logic (BR-CF-01)**:
-    $$\text{Ngày sát hạch} > \text{Ngày chứng từ}$$
-    *Nếu người dùng chọn Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ ($\le$), hệ thống lập tức hiển thị Pop-up cảnh báo đỏ và chặn lưu phiếu.*
-* *Nếu chọn `Nạp tiền ví Đại lý (TOPUP_AG)`*: Bắt buộc chọn Đại lý thụ hưởng.
-* *Nếu chọn `Chi hoa hồng CTV/KOL`*: Bắt buộc chọn Tên CTV/KOL trong danh bạ.
-* *Trường Hình thức thanh toán*:
-  * Chọn `Ví điện tử`: Tiền được tự động hạch toán cộng/trừ số dư ví ngay lập tức.
-  * Chọn `Chuyển khoản`: Bắt buộc nhập Ngân hàng, Số tài khoản, Tên chủ tài khoản.
-  * Chọn `Tiền mặt` hoặc `Thẻ tín dụng`.
+**2. Bảng trường dữ liệu Quản lý Nhân viên**
+* Mã nhân viên (Staff ID - VD: `EMP-1082`).
+* Họ và tên nhân viên, Số điện thoại, Email công việc.
+* Đơn vị trực thuộc: `Nội bộ Techera` hoặc `Tên Đại lý B2B`.
+* Phòng ban / Bộ phận: Phòng Kinh doanh, Phòng Kế toán, Phòng Chăm sóc Khách hàng, Chi nhánh.
+* Chức vụ / Vai trò: Trưởng phòng, Chuyên viên kinh doanh (Sale PIC), Kế toán viên, Nhân viên xuất vé.
+* Danh sách Đại lý / Khách hàng được phân công quản lý.
+* Trạng thái tài khoản: `Đang làm việc (Active)`, `Tạm khóa (Suspended)`, `Đã nghỉ việc (Inactive)`.
 
 ---
 
-### **3.3.2. Quản lý Ví điện tử B2B & Hạn mức Công nợ (Wallet & Credit Management)**
+### **3.3.3. Quản lý Đại lý đa tầng (Multi-tier Agent Distribution)**
 
 **1. Mục đích**
-Quản lý số dư tiền gửi trước và cấp hạn mức công nợ linh hoạt cho Đại lý, kiểm soát rủi ro thanh khoản và tự động hóa quy trình reset công nợ.
+Quản lý cấu trúc phân cấp đại lý đa tầng (Master Agent ⟶ Sub Agent Cấp 1 ⟶ Sub Agent Cấp 2 ⟶ CTV), tự động hóa cơ chế trích xuất và phân chia hoa hồng bán vé theo từng cấp bậc trong mạng lưới.
 
-**2. Các chỉ số tài chính của Đại lý**
-* **Số dư ví khả dụng (Available Balance)**: Tiền thực nạp có sẵn để trừ thanh toán đơn hàng:
-  $$\text{Số dư ví mới} = \text{Số dư ví cũ} + \text{Nạp tiền} - \text{Thanh toán vé} + \text{Hoàn vé}$$
-* **Hạn mức công nợ được cấp (Credit Limit)**: Hạn mức tối đa Đại lý được phép mua vé nợ (VD: 50.000.000 đ).
-* **Dư nợ hiện tại (Outstanding Debt)**: Tổng số tiền vé Đại lý đã mua bằng công nợ nhưng chưa thanh toán đối soát:
-  $$\text{Dư nợ mới} = \text{Dư nợ cũ} + \text{Mua vé công nợ} - \text{Thanh toán trả nợ}$$
-* **Hạn mức công nợ khả dụng (Available Credit)**:
-  $$\text{Hạn mức khả dụng} = \text{Credit Limit} - \text{Dư nợ hiện tại}$$
-
-**3. Cơ chế Giám sát & Cảnh báo Ngưỡng an toàn Công nợ (Credit Threshold Alert)**
-
-$$\text{Tỷ lệ sử dụng công nợ (\%)} = \frac{\text{Dư nợ hiện tại}}{\text{Hạn mức công nợ (Credit Limit)}} \times 100\%$$
-
-| Ngưỡng tỷ lệ | Mức độ cảnh báo | Màu sắc nhận diện | Hành động & Chế tài hệ thống |
-| :---: | :---: | :---: | :--- |
-| **Dưới 70%** | An toàn (Safe) | Xanh lá (`#10B981`) | Đại lý đặt vé bình thường, không có cảnh báo. |
-| **70% - 89%** | Cảnh báo (Warning) | Vàng cam (`#F59E0B`) | Hiển thị thông báo nhắc nhở Đại lý sắp chạm hạn mức, đề nghị thanh toán bớt công nợ. |
-| **Từ 90% trở lên** | Nguy hiểm (Critical) | Đỏ rực (`#EF4444`) | Bắn cảnh báo khẩn cấp đến phòng Kế toán và Đại lý. Nếu đạt $100\%$, hệ thống **TỰ ĐỘNG KHÓA** phương thức thanh toán bằng công nợ. |
-
-**4. Quy trình Reset Công nợ (Debt Settlement & Reset)**
-* Kế toán thực hiện định kỳ (chu kỳ 7 ngày, 15 ngày, 30 ngày) hoặc khi Đại lý chuyển khoản trả nợ.
-* Kế toán vào màn hình Quản lý Công nợ ⟶ Nhấn nút **[Reset công nợ]** ⟶ Nhập số tiền Đại lý thanh toán, số tham chiếu giao dịch ngân hàng, đính kèm biên lai ⟶ Nhấn **[Xác nhận]**.
-* Hệ thống tự động giảm Dư nợ hiện tại, khôi phục Hạn mức công nợ khả dụng và lưu vết vào bảng *Lịch sử Reset công nợ*.
+**2. Quy tắc phân chia hoa hồng đa tầng (Split Commission Rules)**
+* Thiết lập tỷ lệ hoa hồng tối đa cấp cho Đại lý Tổng (Master Agent).
+* Đại lý Tổng được quyền tự cấu hình tỷ lệ hoa hồng chia sẻ cho các Đại lý nhánh cấp dưới ($D_{\text{sub}} \le D_{\text{master}}$).
+* Hệ thống tự động ghi nhận doanh thu lũy kế cho Đại lý nhánh đồng thời cộng dồn doanh số tổng vào chỉ tiêu của Đại lý mẹ.
 
 ---
 
-### **3.3.3. Hệ thống Bank Hub (Tự động hóa Giao dịch Ngân hàng)**
+## **3.4. MENU NGÂN HÀNG & VÍ**
 
-**1. Mục đích**
-Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / Webhook, tự động nhận diện giao dịch chuyển khoản nạp tiền và khớp lệnh cộng tiền ví cho Đại lý trong 5 giây mà không cần con người can thiệp thủ công.
-
-**2. Quy tắc sinh mã VietQR và Xử lý Webhook Khớp lệnh tự động**
-
-* **Cú pháp chuyển khoản chuẩn hóa (Syntax Rule)**:
-  $$\text{Nội dung CK: } \mathbf{TECHERA \ [M\tilde{A}\_\DH\text{ẠI\_LÝ]}} \quad \text{(VD: } \mathbf{TECHERA \ AG1082}\text{)}$$
-* **Quy trình khớp lệnh nạp ví tự động**:
-  1. Khi Đại lý chuyển khoản qua VietQR, Ngân hàng gửi một Webhook HTTP POST chứa payload dữ liệu (Số tiền, Nội dung, Thời gian, Mã giao dịch ngân hàng) đến Endpoint của Bank Hub.
-  2. Bank Hub trích xuất nội dung chuyển khoản theo Regex: `TECHERA\s+([A-Z0-9]+)`.
-  3. Hệ thống tìm kiếm Mã đại lý tương ứng trong CSDL.
-  4. Nếu tìm thấy: Tự động cộng số tiền vào Số dư ví khả dụng của Đại lý, sinh Phiếu thu dòng tiền loại `TOPUP_AG`, ghi log trạng thái `Khớp lệnh thành công (Matched)`, gửi thông báo tức thời cho Đại lý.
-  5. Nếu không khớp cú pháp hoặc sai mã đại lý: Chuyển giao dịch vào danh sách *Chờ tra soát thủ công (Pending Review)* để Kế toán xử lý bằng tay.
-
----
-
-### **3.3.4. Quản lý Yêu cầu nạp số dư (Top-up Balance Requests)**
+### **3.4.1. Yêu cầu nạp số dư (Top-up Balance Requests)**
 
 **1. Mục đích**
 Quản lý danh sách các lệnh đề nghị nạp tiền vào ví B2B từ Đại lý thông qua hình thức chuyển khoản thủ công, ủy nhiệm chi hoặc nộp tiền mặt trực tiếp cần sự phê duyệt và xác nhận của Phòng Kế toán trước khi hạch toán cộng tiền.
@@ -489,203 +456,309 @@ Quản lý danh sách các lệnh đề nghị nạp tiền vào ví B2B từ Đ
 
 ---
 
-## **3.4. PHÂN HỆ BÁO CÁO & PHÂN TÍCH QUẢN TRỊ (BI & ANALYTICS)**
-
-### **3.4.1. Dashboard Tổng quan Điều hành**
-
-**1. Hệ thống Card chỉ số tăng trưởng (KPI Cards)**
-* **Tổng doanh thu:**
-  $$\text{Tổng doanh thu} = \sum \text{Doanh thu đơn [Đã thanh toán]} + \sum \text{Doanh thu đơn [Đã xuất vé]}$$
-* **Tổng vé bán ra:**
-  $$\text{Tổng vé} = \sum \text{Số lượng vé của các đơn [Đã xuất vé] trong kỳ lọc}$$
-* **Số Đại lý/CTV hoạt động:**
-  $$\text{Đại lý Active} = \text{Đếm số lượng đối tác B2B có phát sinh tối thiểu 01 đơn hàng trong kỳ lọc}$$
-* **Tỷ lệ hoàn thành đơn (%):**
-  $$\text{Tỷ lệ hoàn thành} = \frac{\text{Số đơn [Đã xuất vé]} + \text{Số đơn [Hoàn thành]}}{\text{Tổng đơn phát sinh}} \times 100\%$$
-* **Tỷ lệ tăng trưởng so với kỳ trước (%):**
-  $$\text{Tăng trưởng} = \frac{\text{Chỉ số kỳ này} - \text{Chỉ số kỳ trước}}{\text{Chỉ số kỳ trước}} \times 100\%$$
-  *(Nếu kỳ trước $= 0$ và kỳ này $> 0$, hiển thị $+100\%$; nếu cả 2 kỳ đều $= 0$, hiển thị $0\%$ tránh lỗi chia cho 0).*
-
-**2. Biểu đồ xu hướng Doanh thu đa kênh (Multi-channel Trend Chart)**
-* Đường biểu diễn doanh thu theo thời gian phân tách 4 kênh: Kênh Đại lý B2B, Kênh CTV/KOL Affiliate, Kênh Booking B2C, Kênh Bán nội bộ.
-* Đường tổng hợp toàn hệ thống (Total Revenue).
-
-**3. Bảng xếp hạng Top Doanh thu Đối tác**
-* Thứ hạng (Top 1, 2, 3...).
-* Mã đối tác, Tên đại lý / KOL, Kênh bán hàng.
-* Sản lượng vé tiêu thụ, Tổng doanh thu (VNĐ), Tốc độ tăng trưởng (%), Tỷ lệ đơn thành công.
-
----
-
-### **3.4.2. Báo cáo Phân tích Chuyên sâu (Advanced Analytics)**
-
-**1. Ma trận phụ thuộc Bộ lọc phân tầng (Cascading Filter Logic)**
-
-| Lựa chọn Kênh bán | Lựa chọn Phân loại con (Loại) | Danh sách Nhân viên phụ trách khả dụng |
-| :--- | :--- | :--- |
-| **Website B2C** | Booking (Khách lẻ tự đặt) | *(Khóa trống - Không hiển thị)* |
-| **Website B2C** | App Mobile | *(Khóa trống - Không hiển thị)* |
-| **Website B2C** | CTV / Affiliate | Danh sách các CTV / KOL |
-| **Đại lý (TA B2B)** | *(Khóa trống - Bỏ qua)* | Danh sách Tên các Đại lý B2B |
-| **Nội bộ** | Sale Direct | Danh sách Nhân viên Kinh doanh (Sale Admin) |
-| **Nội bộ** | M.A (Quản trị kho) | *(Khóa trống - Không hiển thị)* |
-
-**2. Nhóm Biểu đồ phân tích kinh doanh**
-* *Lợi nhuận đóng góp (Gross Profit by Channel)*: Biểu đồ thanh ngang thể hiện số tiền lợi nhuận gộp và tỷ trọng phần trăm theo từng kênh bán.
-* *Doanh thu đóng góp (Revenue Contribution)*: So sánh doanh số thuần giữa các đối tác và kênh phân phối.
-* *Tỷ lệ sản lượng theo Vé (Ticket SKU Volume)*: Đo lường cơ cấu số lượng vé bán ra của từng loại vé (Cáp treo, Combo Buffet, Vé trẻ em, Vé người lớn).
-* *Doanh thu theo Khu du lịch (Site Revenue)*: Doanh thu chi tiết tại từng KDL (Bà Nà Hills, Fansipan, Núi Bà Đen, Phú Quốc, VinWonders Nha Trang...).
-* *Cơ cấu doanh thu theo Tập đoàn (Donut Chart)*: Tỷ trọng phần trăm đóng góp giữa Sun World, VinWonders, NovaDreams, TTC World...
-
----
-
-### **3.4.3. Báo cáo Xuất vé & Đối soát Cổng kiểm soát (Ticket Issuance Report)**
+### **3.4.2. Loại thu chi (Cashflow Categories Configuration)**
 
 **1. Mục đích**
-Đối soát từng mã vé phát hành với số liệu thực tế tại cổng kiểm soát vé của Tập đoàn đối tác để phát hiện vé chưa sử dụng, vé lỗi hoặc chênh lệch dữ liệu.
+Quản lý danh mục các loại nghiệp vụ phát sinh Thu và Chi trong hệ thống, cấu hình mã định danh loại phiếu chuẩn hóa làm cơ sở lập phiếu thu chi và báo cáo tài chính.
 
-**2. Bảng trường dữ liệu Báo cáo Xuất vé**
-* Mã vé điện tử (Ticket Serial / Barcode).
-* Mã đơn hàng liên kết (`ORD-...`).
-* Tên Khu du lịch & Tên gói vé.
-* Phân loại đối tượng vé (Người lớn, Trẻ em, Người cao tuổi).
-* Thời gian xuất vé (Datetime phát hành mã QR).
-* Ngày sử dụng vé đăng ký.
-* Thời gian kích hoạt qua cổng (Scan Datetime tại turnstile của KDL).
-* Trạng thái sử dụng: `Đã sử dụng (Used)`, `Chưa sử dụng (Unused)`, `Hết hạn sử dụng (Expired)`, `Đã thu hồi (Revoked)`.
-* Trạng thái đối soát: `Khớp dữ liệu (Matched)`, `Lệch thời gian`, `Lệch số tiền`.
+**2. Bảng Danh mục Loại Phiếu Thu / Chi Chuẩn hóa**
 
----
-
-## **3.5. PHÂN HỆ QUẢN TRỊ ĐỐI TÁC, ĐẠI LÝ & HỆ SINH THÁI**
-
-### **3.5.1. Quản lý Đại lý B2B (Agencies Management)**
-
-**1. Phân cấp bậc Đại lý & Chính sách giá (Tiering Policy)**
-* **Hạng Kim Cương (Diamond)**: Doanh thu tích lũy $\ge 1$ tỷ/tháng ⟶ Hoa hồng cao nhất, cấp Hạn mức công nợ 200 triệu, hỗ trợ công nợ 30 ngày.
-* **Hạng Vàng (Gold)**: Doanh thu tích lũy $\ge 500$ triệu/tháng ⟶ Hạn mức công nợ 100 triệu, chu kỳ 15 ngày.
-* **Hạng Bạc (Silver)**: Doanh thu tích lũy $\ge 100$ triệu/tháng ⟶ Hạn mức công nợ 30 triệu, chu kỳ 7 ngày.
-* **Hạng Đồng (Bronze)**: Đại lý mới ⟶ Chỉ thanh toán qua Ví điện tử nạp trước, chưa cấp công nợ.
-
-**2. Bảng trường dữ liệu Quản lý Đại lý**
-* Mã đại lý (PK - VD: `AG1082`).
-* Tên công ty / Đơn vị đại lý.
-* Cấp bậc đại lý (Diamond / Gold / Silver / Bronze).
-* Người đại diện pháp luật, Số điện thoại, Email.
-* Mã số thuế, Địa chỉ trụ sở.
-* Số dư ví điện tử hiện tại (VND).
-* Hạn mức công nợ được cấp (VND) & Dư nợ hiện tại (VND).
-* Trạng thái hoạt động: `Đang hoạt động (Active)`, `Tạm khóa đặt vé (Suspended)`, `Đóng tài khoản (Closed)`.
+| Nhóm | Mã Thu/Chi | Tên loại phiếu | Mã định danh hệ thống (`Tên + Mã`) | Ý nghĩa nghiệp vụ |
+| :--- | :--- | :--- | :--- | :--- |
+| **Thu** | `TOPUP_AG` | Nạp tiền ví Đại lý | `Nạp tiền ví Đại lý TOPUP_AG` | Tiền Đại lý nạp vào ví B2B qua Bank Hub / chuyển khoản. |
+| **Thu** | `REFUND_CORP` | Hoàn tiền từ Tập đoàn | `Hoàn tiền từ Tập đoàn REFUND_CORP` | Tập đoàn KDL hoàn tiền vé hủy về tài khoản kết nối. |
+| **Thu** | `RETAIL_CUST` | Thu tiền Khách lẻ B2C | `Thu tiền Khách lẻ B2C RETAIL_CUST` | Khách lẻ thanh toán mua vé qua Website/App B2C. |
+| **Thu** | `ADJUST_ADD` | Thu điều chỉnh tăng | `Thu điều chỉnh tăng ADJUST_ADD` | Thu bù chênh lệch vé, phạt vi phạm hợp đồng. |
+| **Chi** | `TOPUP_CORP` | Nạp tiền đối tác Tập đoàn | `Nạp tiền đối tác Tập đoàn TOPUP_CORP` | Nạp tiền quỹ Top-up sang tài khoản Sun World / VinWonders. |
+| **Chi** | `REFUND_AG` | Chi hoàn tiền Đại lý | `Chi hoàn tiền Đại lý REFUND_AG` | Hoàn tiền vé hủy về ví hoặc công nợ cho Đại lý. |
+| **Chi** | `REFUND_CUST` | Chi hoàn tiền Khách lẻ | `Chi hoàn tiền Khách lẻ REFUND_CUST` | Hoàn tiền vé cho khách đặt qua kênh B2C. |
+| **Chi** | `COMM_KOL` | Chi hoa hồng CTV/KOL | `Chi hoa hồng CTV/KOL COMM_KOL` | Trả hoa hồng tiếp thị liên kết định kỳ. |
+| **Chi** | `EXP_VOUCHER` | Chi phí mã Voucher | `Chi phí mã Voucher EXP_VOUCHER` | Khấu trừ ngân sách khuyến mãi tài trợ đơn hàng. |
 
 ---
 
-### **3.5.2. Quản lý Nhà cung cấp & Đồng bộ Sản phẩm (Suppliers & Product Sync)**
+### **3.4.3. Sổ giao dịch (Cashflow Ledger & Dynamic Receipt/Payment)**
 
-**1. Quản lý Nhà cung cấp (Suppliers)**
-* Danh mục Tập đoàn: Sun World, VinWonders, NovaDreams, TTC World...
+**1. Mục đích**
+Sổ cái quản lý tập trung toàn bộ các giao dịch Thu / Chi phát sinh trong hệ thống Kho Tổng, theo dõi đối soát dòng tiền theo từng nghiệp vụ, tạo Phiếu Thu/Phiếu Chi động và xuất báo cáo tài chính.
+
+**2. Hệ thống Card chỉ số tổng quan**
+1. *Tổng giao dịch*: Tổng số lượng giao dịch Thu/Chi phát sinh theo bộ lọc.
+2. *Tổng thu*: Tổng số tiền thực thu từ các giao dịch thành công.
+3. *Tổng chi*: Tổng số tiền thực chi từ các giao dịch thành công.
+4. *Dự kiến thu*: Tổng số tiền dự kiến thu từ các đơn hàng đang chờ thanh toán.
+5. *Dự kiến chi*: Tổng số tiền dự kiến chi (giá vốn nhập vé, hoa hồng, hoàn tiền chờ duyệt).
+6. *Tỷ lệ hóa đơn*: Tỷ lệ % hóa đơn đã xuất trên tổng đơn có yêu cầu xuất hóa đơn.
+
+**3. Quy tắc Tạo Phiếu Thu / Chi động (Dynamic Fields Validation)**
+Khi Kế toán nhấn **[Tạo phiếu]**, form nhập liệu động hiển thị các trường phụ thuộc vào Loại phiếu:
+* *Nếu chọn `Nạp tiền đối tác (TOPUP_CORP)`*:
+  * Bắt buộc chọn Tập đoàn KDL (Sun World, VinWonders, NovaDreams...). Nếu chọn VinWonders, hiển thị thêm Dropdown chọn Khu du lịch con.
+  * **Ngày chứng từ (Document Date)**: Date Picker, tùy chọn ngày phát sinh chứng từ kế toán.
+  * **Ngày sát hạch (Audit/Verification Date)**: Date Picker, tùy chọn ngày kiểm tra đối soát.
+  * **Quy tắc ràng buộc logic (BR-CF-01)**:
+    $$\text{Ngày sát hạch} > \text{Ngày chứng từ}$$
+    *Nếu người dùng chọn Ngày sát hạch nhỏ hơn hoặc bằng Ngày chứng từ ($\le$), hệ thống lập tức hiển thị Pop-up cảnh báo đỏ và chặn lưu phiếu.*
+* *Nếu chọn `Nạp tiền ví Đại lý (TOPUP_AG)`*: Bắt buộc chọn Đại lý thụ hưởng.
+* *Nếu chọn `Chi hoa hồng CTV/KOL`*: Bắt buộc chọn Tên CTV/KOL trong danh bạ.
+* *Trường Hình thức thanh toán*:
+  * Chọn `Ví điện tử`: Tiền được tự động hạch toán cộng/trừ số dư ví ngay lập tức.
+  * Chọn `Chuyển khoản`: Bắt buộc nhập Ngân hàng, Số tài khoản, Tên chủ tài khoản.
+  * Chọn `Tiền mặt` hoặc `Thẻ tín dụng`.
+
+---
+
+### **3.4.4. Tài khoản ngân hàng (Bank Accounts Management)**
+
+**1. Mục đích**
+Quản lý danh sách các tài khoản ngân hàng thụ hưởng của hệ thống Techera, quản lý số dư thực tế tại từng ngân hàng và thiết lập cấu hình tài khoản nhận tiền nạp tự động qua mã VietQR.
+
+**2. Bảng trường dữ liệu Tài khoản ngân hàng**
+* Tên ngân hàng (Bank Name - Vietcombank, MB Bank, Techcombank, VPBank, ACB...).
+* Số tài khoản ngân hàng (Account Number).
+* Tên chủ tài khoản (Account Holder - CÔNG TY CỔ PHẦN CÔNG NGHỆ TECHERA).
+* Chi nhánh ngân hàng mở tài khoản.
+* Trạng thái hoạt động: `Đang hoạt động (Active)`, `Tạm dừng nhận tiền (Inactive)`.
+* Cấu hình nhận tiền tự động: Switch kích hoạt cổng nhận Webhook Bank Hub.
+
+---
+
+### **3.4.5. Ngân hàng tự động & Webhook Bankhub (Bank Hub Automation)**
+
+**1. Mục đích**
+Kết nối trực tiếp tài khoản ngân hàng của Techera qua Open API / Webhook, tự động nhận diện giao dịch chuyển khoản nạp tiền và khớp lệnh cộng tiền ví cho Đại lý trong 5 giây mà không cần con người can thiệp thủ công.
+
+**2. Quy tắc sinh mã VietQR và Xử lý Webhook Khớp lệnh tự động**
+* **Cú pháp chuyển khoản chuẩn hóa (Syntax Rule)**:
+  $$\text{Nội dung CK: } \mathbf{TECHERA \ [M\tilde{A}\_\DH\text{ẠI\_LÝ]}} \quad \text{(VD: } \mathbf{TECHERA \ AG1082}\text{)}$$
+* **Quy trình khớp lệnh nạp ví tự động**:
+  1. Khi Đại lý chuyển khoản qua VietQR, Ngân hàng gửi một Webhook HTTP POST chứa payload dữ liệu (Số tiền, Nội dung, Thời gian, Mã giao dịch ngân hàng) đến Endpoint của Bank Hub.
+  2. Bank Hub trích xuất nội dung chuyển khoản theo Regex: `TECHERA\s+([A-Z0-9]+)`.
+  3. Hệ thống tìm kiếm Mã đại lý tương ứng trong CSDL.
+  4. Nếu tìm thấy: Tự động cộng số tiền vào Số dư ví khả dụng của Đại lý, sinh Phiếu thu dòng tiền loại `TOPUP_AG`, ghi log trạng thái `Khớp lệnh thành công (Matched)`, gửi thông báo tức thời cho Đại lý.
+  5. Nếu không khớp cú pháp hoặc sai mã đại lý: Chuyển giao dịch vào danh sách *Chờ tra soát thủ công (Pending Review)* để Kế toán xử lý bằng tay.
+
+---
+
+### **3.4.6. Quản lý Ví điện tử B2B & Giám sát Hạn mức Công nợ (Wallet & Credit Management)**
+
+**1. Các chỉ số tài chính của Đại lý**
+* **Số dư ví khả dụng (Available Balance)**: Tiền nạp trước có sẵn để thanh toán đơn hàng:
+  $$\text{Số dư ví mới} = \text{Số dư ví cũ} + \text{Nạp tiền} - \text{Thanh toán vé} + \text{Hoàn vé}$$
+* **Hạn mức công nợ được cấp (Credit Limit)**: Hạn mức tối đa Đại lý được phép mua vé nợ (VD: 50.000.000 đ).
+* **Dư nợ hiện tại (Outstanding Debt)**: Tổng số tiền vé Đại lý đã mua bằng công nợ nhưng chưa thanh toán:
+  $$\text{Dư nợ mới} = \text{Dư nợ cũ} + \text{Mua vé công nợ} - \text{Thanh toán trả nợ}$$
+* **Hạn mức công nợ khả dụng (Available Credit)**:
+  $$\text{Hạn mức khả dụng} = \text{Credit Limit} - \text{Dư nợ hiện tại}$$
+
+**2. Cơ chế Giám sát & Cảnh báo Ngưỡng an toàn Công nợ (Credit Threshold Alert)**
+$$\text{Tỷ lệ sử dụng công nợ (\%)} = \frac{\text{Dư nợ hiện tại}}{\text{Hạn mức công nợ (Credit Limit)}} \times 100\%$$
+
+| Ngưỡng tỷ lệ | Mức độ cảnh báo | Màu sắc nhận diện | Hành động & Chế tài hệ thống |
+| :---: | :---: | :---: | :--- |
+| **Dưới 70%** | An toàn (Safe) | Xanh lá (`#10B981`) | Đại lý đặt vé bình thường, không có cảnh báo. |
+| **70% - 89%** | Cảnh báo (Warning) | Vàng cam (`#F59E0B`) | Hiển thị thông báo nhắc nhở Đại lý sắp chạm hạn mức, đề nghị thanh toán bớt công nợ. |
+| **Từ 90% trở lên** | Nguy hiểm (Critical) | Đỏ rực (`#EF4444`) | Bắn cảnh báo khẩn cấp đến phòng Kế toán và Đại lý. Nếu đạt $100\%$, hệ thống **TỰ ĐỘNG KHÓA** phương thức thanh toán bằng công nợ. |
+
+**3. Quy trình Reset Công nợ (Debt Settlement & Reset)**
+* Kế toán thực hiện định kỳ (chu kỳ 7 ngày, 15 ngày, 30 ngày) hoặc khi Đại lý chuyển khoản trả nợ.
+* Kế toán vào màn hình Quản lý Công nợ ⟶ Nhấn nút **[Reset công nợ]** ⟶ Nhập số tiền Đại lý thanh toán, số tham chiếu giao dịch ngân hàng, đính kèm biên lai ⟶ Nhấn **[Xác nhận]**.
+* Hệ thống tự động giảm Dư nợ hiện tại, khôi phục Hạn mức công nợ khả dụng và lưu vết vào bảng *Lịch sử Reset công nợ*.
+
+---
+
+## **3.5. MENU CẤU HÌNH**
+
+### **3.5.1. Quản lý Vai trò (Roles Management)**
+
+**1. Mục đích**
+Quản lý danh mục các nhóm vai trò chuẩn hóa trong hệ thống, làm cơ sở phân quyền chức năng và kiểm soát bảo mật truy cập dữ liệu.
+
+**2. Danh sách vai trò chuẩn hóa**
+* `BAN_GIAM_DOC (Board of Directors)`: Toàn quyền truy cập Dashboard, Báo cáo tài chính, Giám sát dòng tiền.
+* `IT_ADMIN (System Administrator)`: Toàn quyền quản trị kỹ thuật, cấu hình API, Webhook, ma trận RBAC và Audit Logs.
+* `SALE_ADMIN (Sales Management)`: Quản lý đại lý, đơn hàng, duyệt sơ bộ yêu cầu hoàn/hủy vé.
+* `ACCOUNTANT (Finance & Accounting)`: Toàn quyền quản lý Dòng tiền, duyệt Nạp tiền ví, duyệt Hoàn tiền, Reset công nợ, quản lý Hóa đơn VAT.
+* `AGENCY_MASTER (Travel Agent Owner)`: Toàn quyền quản trị tài khoản đại lý B2B, quản lý nhân viên đại lý, đặt vé, theo dõi ví và công nợ.
+* `AGENCY_STAFF (Travel Agent Staff)`: Nhân viên đại lý thực hiện đặt vé, tra cứu đơn hàng trong phạm vi được phân công.
+
+---
+
+### **3.5.2. Quyền truy cập (RBAC Access Matrix)**
+
+**1. Mục đích**
+Thiết lập chi tiết ma trận phân quyền dựa trên vai trò (Role-Based Access Control) cho từng nhóm người dùng đối với từng phân hệ, tính năng và từng trường dữ liệu nhạy cảm.
+
+**2. Ma trận phân quyền CRUD & Phê duyệt**
+* *Quyền Xem (Read / View)*: Xem màn hình danh sách, xem chi tiết dữ liệu.
+* *Quyền Thêm mới (Create)*: Tạo đơn hàng, lập phiếu thu chi, tạo yêu cầu nạp tiền, tạo gói vé.
+* *Quyền Chỉnh sửa (Update / Edit)*: Sửa thông tin đại lý, sửa giá bán, cập nhật trạng thái hóa đơn.
+* *Quyền Xóa (Delete / Archive)*: Xóa đơn nháp, tạm khóa đại lý, lưu trữ gói vé cũ.
+* *Quyền Phê duyệt (Approve)*: Phê duyệt hoàn hủy vé, duyệt nạp số dư ví, phê duyệt reset công nợ.
+* *Quyền Xuất dữ liệu (Export)*: Tải file Excel danh sách đơn hàng, báo cáo dòng tiền, báo cáo xuất vé.
+* *Phân quyền cấp trường (Field-level Security)*: Ẩn/Hiện Giá vốn Net đối tác và Tỷ lệ hoa hồng đối với tài khoản nhân viên thông thường.
+
+---
+
+### **3.5.3. Nhà cung cấp (Suppliers & Top-up Fund Management)**
+
+**1. Mục đích**
+Quản lý danh mục các Tập đoàn KDL đối tác, lưu trữ thông số kỹ thuật kết nối API và giám sát số dư quỹ tiền nạp sẵn (Top-up) tại từng đối tác để đảm bảo tiến trình xuất vé không bị gián đoạn.
+
+**2. Bảng trường dữ liệu Nhà cung cấp**
+* Mã nhà cung cấp / Tập đoàn (Supplier Code - `SUN_WORLD`, `VIN_WONDERS`, `NOVA_DREAMS`, `TTC_WORLD`).
+* Tên đối tác Tập đoàn.
 * Cấu hình kết nối API: API Endpoint URL, Client ID, Client Secret, API Key, Token Refresh Interval.
-* Số dư tài khoản kết nối Top-up: Theo dõi số dư tiền quỹ Techera nạp sẵn tại từng Tập đoàn để duy trì việc xuất vé tự động. Cảnh báo khi số dư Top-up dưới ngưỡng an toàn (VD: dưới 50 triệu đồng).
-
-**2. Đồng bộ sản phẩm (Product Sync)**
-* Tự động quét và cập nhật danh mục vé mới từ API Tập đoàn.
-* Đồng bộ bảng giá niêm yết và giá Net đại lý theo thời gian thực.
-* Quản lý Allotment tồn kho: Tự động cập nhật số lượng vé mở bán còn lại trong ngày của từng KDL.
+* Số dư tài khoản kết nối Top-up: Số tiền quỹ nạp sẵn phía Tập đoàn.
+* Ngưỡng cảnh báo số dư tối thiểu: Khi số dư Top-up giảm dưới mức an toàn (VD: dưới $50.000.000$ đ), hệ thống tự động gửi cảnh báo khẩn cấp cho Kế toán nạp bổ sung tiền quỹ.
 
 ---
 
-### **3.5.3. Quản lý Hóa đơn Điện tử VAT (VAT Invoices)**
+### **3.5.4. Tiến trình đồng bộ (Product & Price Sync Monitoring)**
 
 **1. Mục đích**
-Quản lý các yêu cầu xuất hóa đơn giá trị gia tăng từ các đơn hàng, kết nối hệ thống hóa đơn điện tử để phát hành và lưu trữ hóa đơn hợp lệ.
+Quản trị và giám sát các tiến trình tự động (Background Sync Jobs) kết nối API Tập đoàn để đồng bộ danh mục vé mới, bảng giá niêm yết, giá Net đại lý và tình trạng allotment tồn kho.
 
-**2. Bảng trường dữ liệu Quản lý Hóa đơn VAT**
-* Mã hóa đơn (Invoice ID).
-* Mã đơn hàng liên quan (`ORD-...`).
-* Tên doanh nghiệp nhận hóa đơn, Mã số thuế, Địa chỉ doanh nghiệp.
-* Doanh thu trước thuế (VND).
-* Thuế suất VAT: $8\%$ hoặc $10\%$ tùy quy định của từng loại dịch vụ KDL.
-* Tiền thuế VAT (VND) & Tổng tiền thanh toán trên hóa đơn (VND).
-* Trạng thái hóa đơn: `Chưa xuất (Pending)`, `Đã xuất hóa đơn (Issued)`, `Đã hủy hóa đơn (Cancelled)`.
-* Ngày xuất hóa đơn, Số hóa đơn điện tử chính thức, Ký hiệu hóa đơn.
-* File đính kèm hóa đơn điện tử (PDF và XML).
+**2. Bảng trường dữ liệu & Cơ chế đồng bộ**
+* Tên tiến trình (Sync Job Name: `Đồng bộ Bảng giá Sun World`, `Đồng bộ Allotment VinWonders`...).
+* Tần suất thực thi (Schedule): Tự động định kỳ mỗi 15 phút, mỗi 1 giờ hoặc kích hoạt thủ công (Manual Trigger).
+* Trạng thái tiến trình: `Đang chạy (Running)`, `Hoàn thành (Success)`, `Lỗi kết nối (Failed)`.
+* Nhật ký đồng bộ (Sync Logs): Thời gian bắt đầu, thời gian kết thúc, số lượng bản ghi cập nhật, danh sách cảnh báo lệch giá giữa KDL và hệ thống.
 
 ---
 
-### **3.5.4. Quản lý Quan hệ Khách hàng (CRM)**
+### **3.5.5. Cấu hình Mặt vé (E-ticket Templates)**
 
 **1. Mục đích**
-Lưu trữ hồ sơ khách hàng, phân loại tệp khách (khách lẻ, khách đoàn, hướng dẫn viên du lịch) để tối ưu hóa việc chăm sóc và hỗ trợ đặt vé nhanh.
+Thiết kế và quản lý mẫu phôi vé điện tử hiển thị trên màn hình di động của khách hàng và định dạng khi in ấn trực tiếp tại quầy.
 
-**2. Bảng trường dữ liệu CRM**
-* Mã khách hàng (CRM ID - VD: `CUST-1092`).
-* Họ và tên khách hàng, Số điện thoại, Email.
-* Số CCCD / Hộ chiếu, Ngày sinh, Quốc tịch.
-* Phân loại khách hàng: `Khách lẻ`, `Khách đoàn`, `Hướng dẫn viên (HDV)`, `Doanh nghiệp`.
-* Tổng chi tiêu lũy kế (Lifetime Value - LTV).
-* Lịch sử các đơn hàng đã đặt.
-* Ghi chú sở thích, thói quen du lịch, dị ứng thực phẩm khi dùng buffet.
+**2. Các trường dữ liệu cấu hình**
+* Mã mẫu vé (Template Code), Tên mẫu hiển thị.
+* Kích thước khung nhìn (Mobile responsive, Khổ in POS 80mm, Khổ in A4).
+* Vị trí đặt Logo thương hiệu KDL và Logo Techera.
+* Cấu hình hiển thị mã QR Code: Kích thước chuẩn 180x180px, mã hóa chuỗi token bảo mật chống quét lại.
+* Khối quy định sử dụng vé, hướng dẫn qua cổng soát vé và điều kiện hoàn hủy in trên phôi vé.
 
 ---
 
-### **3.5.5. Quản lý Kênh B2C, Tiếp thị liên kết & Voucher (Website B2C & Affiliate)**
+### **3.5.6. Cấu hình Vé (Single Tickets Catalog)**
 
-**1. Tiếp thị liên kết (Affiliate & Referral)**
-* Quản lý danh sách CTV / KOL: Họ tên, Kênh truyền thông (Tiktok, Facebook, Youtube), Mã giới thiệu riêng (Ref Code), Link giới thiệu sản phẩm.
-* Cơ chế tính hoa hồng: Tỷ lệ hoa hồng thỏa thuận ($\%$ trên doanh thu hoặc số tiền cố định/vé).
-* Đối soát và chi trả hoa hồng định kỳ.
+**1. Mục đích**
+Quản lý danh mục các loại vé đơn lẻ cơ sở trong hệ thống trước khi liên kết đóng gói vào các gói dịch vụ hoặc combo.
 
-**2. Quản lý Voucher khuyến mại**
-* Mã voucher (Voucher Code - VD: `TECHERA2026`, `BANAHILLS50K`).
-* Loại giảm giá: Giảm theo phần trăm ($\%$) kèm mức giảm tối đa, hoặc Giảm số tiền cố định (VNĐ).
-* Giá trị đơn hàng tối thiểu áp dụng.
-* Thời gian hiệu lực: Ngày bắt đầu và Ngày kết thúc.
-* Giới hạn số lượt sử dụng toàn hệ thống và số lượt trên từng tài khoản.
+**2. Các trường dữ liệu cấu hình Vé**
+* Mã vé SKU duy nhất (Single Ticket SKU).
+* Tên loại vé cơ sở (Vé cáp treo người lớn, Vé cáp treo trẻ em, Vé buffet trưa Four Seasons...).
+* Nhóm dịch vụ: Cáp treo, Tham quan, Ẩm thực buffet, Trò chơi trải nghiệm.
+* Đơn vị tính: Vé, Lượt, Khách.
+* Giá vốn Net gốc & Giá niêm yết gốc của vé đơn.
+* Trạng thái hoạt động: `Đang hoạt động (Active)`, `Tạm dừng (Inactive)`.
 
 ---
 
-### **3.5.6. Quản trị Người dùng, Phân quyền RBAC & Audit Logs**
+### **3.5.7. Cấu hình Gói & Thuộc tính (Ticket Packages, Bundles & Dining Attributes)**
 
-**1. Quản lý Người dùng nội bộ & Phân quyền (RBAC Matrix)**
-* Danh sách nhân viên: Họ tên, Email, Số điện thoại, Phòng ban (Kinh doanh, Kế toán, Kỹ thuật, Ban Giám Đốc).
-* Phân quyền chi tiết trên từng Module chức năng theo ma trận CRUD (Create - Read - Update - Delete - Approve - Export).
+**1. Mục đích**
+Quản lý cơ chế đóng gói Combo sản phẩm bán gộp (Single-SKU Bundle) và các thuộc tính dịch vụ ăn uống, khung giờ trải nghiệm.
+
+**2. Các trường dữ liệu & Cơ chế định giá Combo**
+* **Thông tin gói**: Mã gói vé, Tên Gói vé / Combo, Địa điểm KDL áp dụng, Nhóm chủ đề (Bán chạy nhất, Khám phá mới, Trọn gói tiết kiệm).
+* **Cơ chế định giá Combo trọn gói**: Cho phép nhập trực tiếp Giá niêm yết Combo ($P_{\text{combo, niêm yết}}$), Giá vốn Net Combo ($P_{\text{combo, net}}$) và Tỷ lệ chiết khấu trọn gói ưu đãi thay vì chỉ cộng đơn giá lẻ cơ học của từng vé con.
+* **Cấu hình thuộc tính ẩm thực Dining**:
+  * Liên kết danh sách Nhà hàng Buffet (Four Seasons, Beer Plaza, Taiga...).
+  * Cấu hình Khung giờ ăn (Time Slots: 11:00-12:30, 12:30-14:00, 14:00-15:30).
+  * Giới hạn số chỗ ngồi khả dụng trên từng khung giờ (Capacity limit/slot).
+  * Cấu hình phụ thu chênh lệch giá theo từng slot giờ cao điểm hoặc nhà hàng cao cấp.
+* **Nội dung mô tả quyền lợi gói**: Trường văn bản đa dòng (Rich Text) mô tả chi tiết quyền lợi vé, hướng dẫn sử dụng và lưu ý để tự động hiển thị trên giao diện Đặt vé cho khách hàng tra cứu.
+
+---
+
+### **3.5.8. Cấu hình Khu vực (Regions, Sites & Market Zones)**
+
+**1. Mục đích**
+Phân loại địa giới hành chính, quản lý địa điểm du lịch và thiết lập phân vùng thị trường áp dụng chính sách giá.
+
+**2. Các trường dữ liệu cấu hình Khu vực**
+* **Vùng miền**: Miền Bắc, Miền Trung, Miền Nam, Tây Nguyên.
+* **Khu du lịch (Site)**: Mã Site (VD: `sunworld-bana`, `vinwonders-phuquoc`), Tên khu du lịch, Tập đoàn chủ quản, Tỉnh/Thành phố, Tọa độ GPS, Địa chỉ cổng đón khách.
+* **Phân vùng thị trường khách (Market Zones)**:
+  * `Khách địa phương (Local)`: Áp dụng mức giá ưu đãi cư dân, cấu hình danh sách mã tỉnh/thành phố hợp lệ trên số CCCD để đối soát khi check-in.
+  * `Khách toàn quốc / Ngoại tỉnh (Domestic)`: Áp dụng cho mọi công dân Việt Nam ngoài tỉnh địa phương.
+  * `Khách quốc tế (International)`: Áp dụng theo nhóm thị trường (Hàn Quốc, Trung Quốc, Âu Mỹ...) với chính sách giá và ngôn ngữ hiển thị tương ứng.
+
+---
+
+## **3.6. MENU HỒ SƠ & PHIÊN LÀM VIỆC**
+
+### **3.6.1. Hồ sơ cá nhân (User Profile & 2FA Security)**
+
+**1. Mục đích**
+Quản lý thông tin tài khoản cá nhân của người dùng đang đăng nhập, cho phép cập nhật thông tin liên hệ, đổi mật khẩu và thiết lập bảo mật hai lớp.
+
+**2. Các trường dữ liệu & Tiện ích bảo mật**
+* Thông tin tài khoản: Họ và tên, Email đăng nhập, Số điện thoại, Vai trò, Phòng ban trực thuộc.
+* Đổi mật khẩu: Nhập mật khẩu hiện tại, Mật khẩu mới (tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt), Xác nhận mật khẩu mới.
+* Xác thực 2 bước (Two-Factor Authentication - 2FA): Kích hoạt xác thực mã OTP qua Google Authenticator hoặc tin nhắn SMS để bảo vệ tài khoản khi đăng nhập trên thiết bị lạ.
+
+---
+
+### **3.6.2. Phiên làm việc & Nhật ký hệ thống (Audit Logs)**
+
+**1. Giám sát Phiên làm việc (Active Sessions)**
+* Danh sách thiết bị và trình duyệt đang duy trì phiên đăng nhập vào tài khoản.
+* Thông tin hiển thị: Tên thiết bị, Hệ điều hành, Trình duyệt, Địa chỉ IP, Vị trí ước tính, Thời gian đăng nhập gần nhất.
+* Tiện ích: Nút **[Đăng xuất khỏi tất cả các thiết bị khác]** để bảo vệ tài khoản khi có nghi vấn lộ mật khẩu.
 
 **2. Nhật ký hệ thống (Audit Logs)**
 * Ghi nhận tự động và vĩnh viễn mọi hành vi thay đổi dữ liệu quan trọng:
-  * Thời gian phát sinh hành động (Timestamp).
+  * Thời gian phát sinh hành động (Timestamp chuẩn ISO 8601).
   * Địa chỉ IP và Thiết bị truy cập (User Agent).
-  * Người thực hiện (User Email / ID).
-  * Hành động: Đăng nhập, Tạo đơn, Hủy vé, Phê duyệt hoàn tiền, Chỉnh sửa giá vé, Nạp tiền ví, Reset công nợ, Xuất báo cáo.
+  * Người thực hiện (User Email / Staff ID).
+  * Hành động nghiệp vụ: Đăng nhập, Tạo đơn hàng, Hủy vé, Phê duyệt hoàn tiền, Chỉnh sửa giá vé, Duyệt nạp tiền ví, Reset công nợ, Xuất báo cáo.
   * Chi tiết dữ liệu trước khi thay đổi (Old Data) và sau khi thay đổi (New Data).
 
 ---
 
-### **3.5.7. Cấu hình Mặt vé, Vé, Gói & Thuộc tính, Khu vực (Catalog & Ticketing Configuration)**
+## **3.7. NHÓM TÍNH NĂNG MỞ RỘNG (EXTENDED FEATURES)**
 
-**1. Cấu hình Mặt vé (E-ticket Templates)**
-* *Mục đích*: Thiết kế và quản lý mẫu phôi vé điện tử hiển thị trên màn hình di động của khách hàng và định dạng khi in ấn.
-* *Các trường dữ liệu*: Mã mẫu vé (Template Code), Tên mẫu hiển thị, Kích thước khung nhìn (Mobile responsive, Khổ in POS 80mm, Khổ A4), Vị trí đặt Logo thương hiệu KDL, Cấu hình hiển thị mã QR Code (chuẩn hóa kích thước 180x180px, mã hóa chuỗi token bảo mật chống quét lại), Khối quy định sử dụng vé và điều kiện hoàn hủy in trên phôi.
+### **3.7.1. Website B2C (Cổng thông tin & Bán vé trực tuyến B2C)**
 
-**2. Cấu hình Vé (Single Tickets Catalog)**
-* *Mục đích*: Quản lý danh mục các loại vé đơn lẻ cơ sở trong hệ thống trước khi gộp vào gói dịch vụ.
-* *Các trường dữ liệu*: Mã vé SKU, Tên loại vé cơ sở (Vé cáp treo người lớn, Vé cáp treo trẻ em, Vé buffet trưa, Vé bảo tàng tượng sáp...), Nhóm dịch vụ (Cáp treo / Tham quan / Ẩm thực), Đơn vị tính (Vé/Lượt), Giá vốn Net gốc, Giá niêm yết gốc, Trạng thái hoạt động (Hoạt động / Tạm dừng).
+**1. Mục đích**
+Quản lý giao diện và cấu hình cổng bán vé trực tuyến dành cho khách du lịch lẻ tự tra cứu và đặt vé trực tiếp.
 
-**3. Cấu hình Gói & Thuộc tính (Ticket Packages, Bundles & Dining Attributes)**
-* *Mục đích*: Quản lý cơ chế đóng gói Combo sản phẩm bán gộp (Single-SKU Bundle) và các thuộc tính dịch vụ ăn uống, khung giờ trải nghiệm.
-* *Các trường dữ liệu & Cơ chế định giá Combo*:
-  * *Thông tin gói*: Mã gói vé, Tên Gói vé / Combo, Địa điểm KDL áp dụng, Nhóm chủ đề (Bán chạy nhất, Khám phá mới, Trọn gói tiết kiệm).
-  * *Cơ chế định giá Combo trọn gói*: Cho phép nhập trực tiếp Giá niêm yết Combo ($P_{\text{combo, niêm yết}}$), Giá vốn Net Combo ($P_{\text{combo, net}}$) và Tỷ lệ chiết khấu trọn gói ưu đãi thay vì chỉ cộng đơn giá lẻ cơ học của từng vé con.
-  * *Cấu hình thuộc tính ẩm thực Dining*: Liên kết danh sách Nhà hàng Buffet (Four Seasons, Beer Plaza, Taiga...), cấu hình Khung giờ ăn (Time Slots: 11:00-12:30, 12:30-14:00, 14:00-15:30), giới hạn số chỗ ngồi khả dụng trên từng khung giờ (Capacity limit), cấu hình phụ thu chênh lệch giá theo từng slot giờ cao điểm.
-  * *Nội dung mô tả quyền lợi gói*: Trường nhập văn bản đa dòng (Rich Text) mô tả chi tiết quyền lợi vé, hướng dẫn sử dụng và lưu ý để tự động hiển thị trên giao diện Đặt vé cho khách hàng tra cứu.
+**2. Các trường dữ liệu cấu hình**
+* Banner quảng cáo trang chủ (Slider hình ảnh, liên kết KDL hot).
+* Danh sách Khu du lịch nổi bật ưu tiên hiển thị.
+* Cấu hình bài viết tin tức, cẩm nang du lịch và kinh nghiệm đi cáp treo.
+* Thông tin liên hệ hỗ trợ khách hàng: Hotline, Email CSKH, Địa chỉ văn phòng, Liên kết mạng xã hội (Zalo, Facebook, TikTok).
 
-**4. Cấu hình Khu vực (Regions, Sites & Market Zones)**
-* *Mục đích*: Phân loại địa giới hành chính, quản lý địa điểm du lịch và thiết lập phân vùng thị trường áp dụng chính sách giá.
-* *Các trường dữ liệu*:
-  * *Vùng miền*: Miền Bắc, Miền Trung, Miền Nam, Tây Nguyên.
-  * *Khu du lịch (Site)*: Mã Site (VD: `sunworld-bana`, `vinwonders-phuquoc`), Tên khu du lịch, Tập đoàn chủ quản, Tỉnh/Thành phố, Tọa độ GPS, Địa chỉ cổng đón khách.
-  * *Phân vùng thị trường khách (Market Zones)*:
-    * `Khách địa phương (Local)`: Áp dụng mức giá ưu đãi cư dân, cấu hình danh sách mã tỉnh/thành phố hợp lệ trên số CCCD để đối soát khi check-in.
-    * `Khách toàn quốc / Ngoại tỉnh (Domestic)`: Áp dụng cho mọi công dân Việt Nam ngoài tỉnh địa phương.
-    * `Khách quốc tế (International)`: Áp dụng theo nhóm thị trường (Hàn Quốc, Trung Quốc, Âu Mỹ...) với chính sách giá và ngôn ngữ hiển thị tương ứng.
+---
+
+### **3.7.2. Affiliate & Referral (Tiếp thị liên kết CTV / KOL)**
+
+**1. Mục đích**
+Quản lý mạng lưới cộng tác viên (CTV) và người có tầm ảnh hưởng (KOL) tham gia tiếp thị liên kết bán vé, theo dõi lưu lượng truy cập và tự động hóa tính toán chi trả hoa hồng.
+
+**2. Bảng trường dữ liệu & Quy tắc hoa hồng**
+* Danh sách CTV / KOL: Họ tên, Kênh truyền thông (TikTok, YouTube, Blog du lịch), Mã giới thiệu riêng (Ref Code - VD: `KOL_PHUQUOC2026`), Link chia sẻ sản phẩm.
+* Cơ chế tính hoa hồng: Tỷ lệ hoa hồng thỏa thuận ($\%$ trên doanh thu hoặc số tiền cố định/vé).
+* Đối soát đơn hàng phát sinh từ mã Ref và lập lịch chi trả hoa hồng định kỳ.
+
+---
+
+### **3.7.3. Quản lý Voucher (Mã giảm giá khuyến mãi)**
+
+**1. Mục đích**
+Tạo lập và quản lý các chương trình ưu đãi, mã giảm giá khuyến mãi kích cầu du lịch áp dụng trên giỏ hàng hoặc từng đơn đặt vé.
+
+**2. Bảng trường dữ liệu Quản lý Voucher**
+* Mã voucher (Voucher Code - VD: `TECHERA2026`, `BANAHILLS50K`).
+* Tên chương trình ưu đãi khuyến mại.
+* Loại hình giảm giá: Giảm theo phần trăm ($\%$) kèm mức trần giảm tối đa, hoặc Giảm số tiền cố định (VNĐ).
+* Giá trị đơn hàng tối thiểu áp dụng voucher.
+* Thời gian hiệu lực: Ngày bắt đầu (`Valid From`) và Ngày kết thúc (`Valid To`).
+* Giới hạn số lượt sử dụng toàn hệ thống và giới hạn số lượt áp dụng trên từng tài khoản Đại lý / Khách hàng.
+* Trạng thái voucher: `Đang kích hoạt (Active)`, `Hết hạn (Expired)`, `Tạm dừng (Disabled)`.
 
 ---
 
