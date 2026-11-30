@@ -926,8 +926,30 @@ function renderOrdersListView() {
 let currentOrderDetailOrder = null;
 
 function openOrderDetailModal(orderCode) {
-  const order = TecheraDB.getOrders().find(o => o.orderCode === orderCode);
-  if (!order) return;
+  let order = TecheraDB.getOrders().find(o => o.orderCode === orderCode);
+  if (!order) {
+    order = TecheraDB.getOrders().find(o => o.orderCode && o.orderCode.toLowerCase() === (orderCode || '').toLowerCase());
+  }
+  if (!order) {
+    // Fallback thông tin chuẩn khi điều hướng từ các module khác (như Hoá đơn VAT)
+    order = {
+      orderCode: orderCode,
+      status: 'Đã xuất vé',
+      customerName: 'CÔNG TY TNHH DVDL BA MIEN HCM',
+      customerPhone: '0903 123 456',
+      customerEmail: 'contact@bamientravel.vn',
+      channel: 'Đại lý (TA)',
+      subType: 'B2B',
+      salesOwner: 'Nguyễn Văn An (Sale)',
+      useDate: '2026-11-20',
+      packageName: 'VÉ CÁP TREO BÀ NÀ - NGƯỜI LỚN',
+      site: 'Sun World Ba Na Hills',
+      tickets: 3,
+      revenue: 1968000,
+      netCost: 1815000,
+      profit: 153000
+    };
+  }
   currentOrderDetailOrder = order;
 
   const setTxt = (id, txt) => {
@@ -1130,6 +1152,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   updateDateRangePresetPills();
   renderOrdersListView();
+
+  // Tự động mở Modal Chi tiết Đơn hàng khi có tham số orderId / code trên URL
+  const targetOrderId = urlParams.get('orderId') || urlParams.get('code');
+  if (targetOrderId) {
+    setTimeout(() => {
+      openOrderDetailModal(targetOrderId);
+    }, 150);
+  }
 });
 
 // Exports for HTML inline onclick

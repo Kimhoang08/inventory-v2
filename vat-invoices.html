@@ -254,7 +254,7 @@
     onclick="if(event.target===this) closeRelatedOrdersModal()"
     class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
   >
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-[96vw] 2xl:max-w-7xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 my-8">
       <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white">
         <div>
@@ -274,25 +274,36 @@
         </button>
       </div>
 
-      <!-- Body: Table of Orders -->
-      <div class="p-5 overflow-x-auto max-h-[60vh]">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-slate-50 border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      <!-- Body: Table of Orders (14 Cột theo nghiệp vụ) -->
+      <div class="p-4 sm:p-5 overflow-x-auto max-h-[65vh]">
+        <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+          <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
             <tr>
-              <th class="px-3 py-2.5">MÃ ĐƠN HÀNG</th>
-              <th class="px-3 py-2.5">KHÁCH HÀNG / ĐẠI LÝ</th>
-              <th class="px-3 py-2.5">ĐIỂM ĐẾN / KHU VUI CHƠI</th>
-              <th class="px-3 py-2.5 text-right">TỔNG TIỀN</th>
+              <th class="px-3.5 py-3 text-left">Mã đơn hàng</th>
+              <th class="px-3.5 py-3 text-left">Thời gian tạo</th>
+              <th class="px-3.5 py-3 text-left">Khách hàng</th>
+              <th class="px-3.5 py-3 text-left">Hạng mục vé</th>
+              <th class="px-3.5 py-3 text-right">Đơn giá</th>
+              <th class="px-3.5 py-3 text-center">Số lượng</th>
+              <th class="px-3.5 py-3 text-right">Tổng tiền vé</th>
+              <th class="px-3.5 py-3 text-center">Số lượng BH</th>
+              <th class="px-3.5 py-3 text-right">Giá tiền bảo hiểm</th>
+              <th class="px-3.5 py-3 text-right">Tổng giá bảo hiểm</th>
+              <th class="px-3.5 py-3 text-right">Giá bán</th>
+              <th class="px-3.5 py-3 text-right">Tổng khuyến mãi (Đơn giá x Slg)</th>
+              <th class="px-3.5 py-3 text-right">Tổng thanh toán</th>
+              <th class="px-3.5 py-3 text-right">Lợi nhuận</th>
             </tr>
           </thead>
-          <tbody id="modalRelatedOrdersBody" class="divide-y divide-slate-100">
+          <tbody id="modalRelatedOrdersBody" class="divide-y divide-slate-100 text-slate-700">
             <!-- Dynamically populated -->
           </tbody>
         </table>
       </div>
 
       <!-- Footer -->
-      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <span id="modalRelatedOrdersCountText" class="text-xs text-slate-500 font-medium">Tổng cộng: 0 đơn hàng liên quan</span>
         <button
           type="button"
           onclick="closeRelatedOrdersModal()"
@@ -413,9 +424,60 @@
         error: '-',
         ordersCount: 3,
         orders: [
-          { code: 'ORD-2611-001', customer: 'CÔNG TY TNHH DVDL BA MIEN HCM', site: 'Sun World Ba Na Hills', amount: '4.704.000 đ' },
-          { code: 'ORD-2611-002', customer: 'Nguyễn Văn Hùng', site: 'VinWonders Nha Trang', amount: '1.850.000 đ' },
-          { code: 'ORD-2611-003', customer: 'Trần Thị Mai', site: 'Fansipan Legend', amount: '2.150.000 đ' }
+          {
+            code: 'ORD-2611-001',
+            createdAt: '14:25 17/11/2026',
+            customer: 'CÔNG TY TNHH DVDL BA MIEN HCM',
+            ticketCategory: 'Vé cáp treo Bà Nà - Người lớn',
+            unitPrice: 650000,
+            quantity: 3,
+            totalTicketPrice: 1950000,
+            insuranceQty: 3,
+            insurancePrice: 10000,
+            totalInsurancePrice: 30000,
+            sellingPrice: 646000,
+            totalDiscount: 12000,
+            totalPayment: 1968000,
+            profit: 153000,
+            site: 'Sun World Ba Na Hills',
+            amount: '1.968.000 đ'
+          },
+          {
+            code: 'ORD-2611-002',
+            createdAt: '15:10 17/11/2026',
+            customer: 'Nguyễn Văn Hùng',
+            ticketCategory: 'Vé cáp treo Bà Nà - Trẻ em',
+            unitPrice: 550000,
+            quantity: 2,
+            totalTicketPrice: 1100000,
+            insuranceQty: 2,
+            insurancePrice: 10000,
+            totalInsurancePrice: 20000,
+            sellingPrice: 546000,
+            totalDiscount: 8000,
+            totalPayment: 1112000,
+            profit: 92000,
+            site: 'Sun World Ba Na Hills',
+            amount: '1.112.000 đ'
+          },
+          {
+            code: 'ORD-2611-003',
+            createdAt: '15:40 17/11/2026',
+            customer: 'Trần Thị Mai',
+            ticketCategory: 'Combo Cáp & Buffet Fansipan',
+            unitPrice: 850000,
+            quantity: 2,
+            totalTicketPrice: 1700000,
+            insuranceQty: 2,
+            insurancePrice: 10000,
+            totalInsurancePrice: 20000,
+            sellingPrice: 835000,
+            totalDiscount: 30000,
+            totalPayment: 1690000,
+            profit: 165000,
+            site: 'Fansipan Legend',
+            amount: '1.690.000 đ'
+          }
         ]
       },
       {
@@ -429,7 +491,24 @@
         error: '-',
         ordersCount: 1,
         orders: [
-          { code: 'ORD-2611-004', customer: 'DU LỊCH VIỆT HOLIDAY', site: 'VinWonders Phú Quốc', amount: '6.400.000 đ' }
+          {
+            code: 'ORD-2611-004',
+            createdAt: '11:15 18/11/2026',
+            customer: 'DU LỊCH VIỆT HOLIDAY',
+            ticketCategory: 'Vé vào cổng VinWonders Phú Quốc',
+            unitPrice: 800000,
+            quantity: 8,
+            totalTicketPrice: 6400000,
+            insuranceQty: 8,
+            insurancePrice: 10000,
+            totalInsurancePrice: 80000,
+            sellingPrice: 790000,
+            totalDiscount: 80000,
+            totalPayment: 6400000,
+            profit: 520000,
+            site: 'VinWonders Phú Quốc',
+            amount: '6.400.000 đ'
+          }
         ]
       },
       {
@@ -443,7 +522,24 @@
         error: '-',
         ordersCount: 1,
         orders: [
-          { code: 'ORD-2611-005', customer: 'Công ty Cổ phần Lữ hành Quốc tế', site: 'Bà Đen Mountain', amount: '8.900.000 đ' }
+          {
+            code: 'ORD-2611-005',
+            createdAt: '08:45 18/11/2026',
+            customer: 'Công ty Cổ phần Lữ hành Quốc tế',
+            ticketCategory: 'Combo Cáp Đỉnh Vân Sơn & Chùa Hang',
+            unitPrice: 650000,
+            quantity: 14,
+            totalTicketPrice: 9100000,
+            insuranceQty: 14,
+            insurancePrice: 10000,
+            totalInsurancePrice: 140000,
+            sellingPrice: 630000,
+            totalDiscount: 280000,
+            totalPayment: 8960000,
+            profit: 780000,
+            site: 'Bà Đen Mountain',
+            amount: '8.960.000 đ'
+          }
         ]
       },
       {
@@ -457,10 +553,78 @@
         error: '-',
         ordersCount: 4,
         orders: [
-          { code: 'ORD-2611-006', customer: 'Đại lý Golden Travel', site: 'Sun World Hạ Long', amount: '5.200.000 đ' },
-          { code: 'ORD-2611-007', customer: 'Đại lý Golden Travel', site: 'Sun World Cát Bà', amount: '3.600.000 đ' },
-          { code: 'ORD-2611-008', customer: 'Đại lý Golden Travel', site: 'Hòn Thơm Phú Quốc', amount: '4.800.000 đ' },
-          { code: 'ORD-2611-009', customer: 'Đại lý Golden Travel', site: 'Fansipan Legend', amount: '3.100.000 đ' }
+          {
+            code: 'ORD-2611-006',
+            createdAt: '16:05 16/11/2026',
+            customer: 'Đại lý Golden Travel',
+            ticketCategory: 'Combo Dragon Park & Cáp Nữ Hoàng',
+            unitPrice: 720000,
+            quantity: 7,
+            totalTicketPrice: 5040000,
+            insuranceQty: 7,
+            insurancePrice: 10000,
+            totalInsurancePrice: 70000,
+            sellingPrice: 700000,
+            totalDiscount: 140000,
+            totalPayment: 4970000,
+            profit: 410000,
+            site: 'Sun World Hạ Long',
+            amount: '4.970.000 đ'
+          },
+          {
+            code: 'ORD-2611-007',
+            createdAt: '16:15 16/11/2026',
+            customer: 'Đại lý Golden Travel',
+            ticketCategory: 'Vé cáp treo Cát Bà khứ hồi',
+            unitPrice: 600000,
+            quantity: 6,
+            totalTicketPrice: 3600000,
+            insuranceQty: 6,
+            insurancePrice: 10000,
+            totalInsurancePrice: 60000,
+            sellingPrice: 590000,
+            totalDiscount: 60000,
+            totalPayment: 3600000,
+            profit: 310000,
+            site: 'Sun World Cát Bà',
+            amount: '3.600.000 đ'
+          },
+          {
+            code: 'ORD-2611-008',
+            createdAt: '16:22 16/11/2026',
+            customer: 'Đại lý Golden Travel',
+            ticketCategory: 'Cáp Treo Hòn Thơm & Công Viên Nước',
+            unitPrice: 780000,
+            quantity: 6,
+            totalTicketPrice: 4680000,
+            insuranceQty: 6,
+            insurancePrice: 10000,
+            totalInsurancePrice: 60000,
+            sellingPrice: 760000,
+            totalDiscount: 120000,
+            totalPayment: 4620000,
+            profit: 390000,
+            site: 'Hòn Thơm Phú Quốc',
+            amount: '4.620.000 đ'
+          },
+          {
+            code: 'ORD-2611-009',
+            createdAt: '16:28 16/11/2026',
+            customer: 'Đại lý Golden Travel',
+            ticketCategory: 'Vé Cáp Treo Fansipan Khứ Hồi',
+            unitPrice: 850000,
+            quantity: 4,
+            totalTicketPrice: 3400000,
+            insuranceQty: 4,
+            insurancePrice: 10000,
+            totalInsurancePrice: 40000,
+            sellingPrice: 830000,
+            totalDiscount: 80000,
+            totalPayment: 3360000,
+            profit: 280000,
+            site: 'Fansipan Legend',
+            amount: '3.360.000 đ'
+          }
         ]
       },
       {
@@ -474,7 +638,24 @@
         error: '-',
         ordersCount: 1,
         orders: [
-          { code: 'ORD-2611-010', customer: 'Đại lý Saigon Tourist B2B', site: 'Sun World Ba Na Hills', amount: '12.500.000 đ' }
+          {
+            code: 'ORD-2611-010',
+            createdAt: '10:05 15/11/2026',
+            customer: 'Đại lý Saigon Tourist B2B',
+            ticketCategory: 'CB Cáp Treo & Buffet Trưa 4Seasons',
+            unitPrice: 950000,
+            quantity: 13,
+            totalTicketPrice: 12350000,
+            insuranceQty: 13,
+            insurancePrice: 10000,
+            totalInsurancePrice: 130000,
+            sellingPrice: 935000,
+            totalDiscount: 195000,
+            totalPayment: 12285000,
+            profit: 1080000,
+            site: 'Sun World Ba Na Hills',
+            amount: '12.285.000 đ'
+          }
         ]
       },
       {
@@ -488,8 +669,42 @@
         error: 'ERR_TIMEOUT',
         ordersCount: 2,
         orders: [
-          { code: 'ORD-2611-011', customer: 'Khách lẻ Hoàng Gia', site: 'VinWonders Nam Hội An', amount: '2.800.000 đ' },
-          { code: 'ORD-2611-012', customer: 'Khách lẻ Hoàng Gia', site: 'Vinpearl Safari Phú Quốc', amount: '1.950.000 đ' }
+          {
+            code: 'ORD-2611-011',
+            createdAt: '13:45 14/11/2026',
+            customer: 'Khách lẻ Hoàng Gia',
+            ticketCategory: 'Vé VinWonders Nam Hội An',
+            unitPrice: 700000,
+            quantity: 4,
+            totalTicketPrice: 2800000,
+            insuranceQty: 4,
+            insurancePrice: 10000,
+            totalInsurancePrice: 40000,
+            sellingPrice: 690000,
+            totalDiscount: 40000,
+            totalPayment: 2800000,
+            profit: 240000,
+            site: 'VinWonders Nam Hội An',
+            amount: '2.800.000 đ'
+          },
+          {
+            code: 'ORD-2611-012',
+            createdAt: '13:58 14/11/2026',
+            customer: 'Khách lẻ Hoàng Gia',
+            ticketCategory: 'Vé Safari Phú Quốc',
+            unitPrice: 650000,
+            quantity: 3,
+            totalTicketPrice: 1950000,
+            insuranceQty: 3,
+            insurancePrice: 10000,
+            totalInsurancePrice: 30000,
+            sellingPrice: 645000,
+            totalDiscount: 15000,
+            totalPayment: 1965000,
+            profit: 170000,
+            site: 'Vinpearl Safari Phú Quốc',
+            amount: '1.965.000 đ'
+          }
         ]
       },
       {
@@ -503,7 +718,24 @@
         error: '-',
         ordersCount: 1,
         orders: [
-          { code: 'ORD-2611-013', customer: 'Công ty Du lịch Biển Đông', site: 'Sun World Ba Na Hills', amount: '7.850.000 đ' }
+          {
+            code: 'ORD-2611-013',
+            createdAt: '08:30 14/11/2026',
+            customer: 'Công ty Du lịch Biển Đông',
+            ticketCategory: 'CB Cáp Treo & Buffet Trưa 4Seasons',
+            unitPrice: 950000,
+            quantity: 8,
+            totalTicketPrice: 7600000,
+            insuranceQty: 8,
+            insurancePrice: 10000,
+            totalInsurancePrice: 80000,
+            sellingPrice: 930000,
+            totalDiscount: 160000,
+            totalPayment: 7520000,
+            profit: 660000,
+            site: 'Sun World Ba Na Hills',
+            amount: '7.520.000 đ'
+          }
         ]
       },
       {
@@ -517,12 +749,114 @@
         error: '-',
         ordersCount: 6,
         orders: [
-          { code: 'ORD-2611-014', customer: 'Đại lý Việt Sun Travel', site: 'Sun World Ba Na Hills', amount: '3.400.000 đ' },
-          { code: 'ORD-2611-015', customer: 'Đại lý Việt Sun Travel', site: 'Bà Đen Mountain', amount: '2.800.000 đ' },
-          { code: 'ORD-2611-016', customer: 'Đại lý Việt Sun Travel', site: 'Sun World Hạ Long', amount: '4.200.000 đ' },
-          { code: 'ORD-2611-017', customer: 'Đại lý Việt Sun Travel', site: 'Fansipan Legend', amount: '5.100.000 đ' },
-          { code: 'ORD-2611-018', customer: 'Đại lý Việt Sun Travel', site: 'Hòn Thơm Phú Quốc', amount: '3.900.000 đ' },
-          { code: 'ORD-2611-019', customer: 'Đại lý Việt Sun Travel', site: 'Sun World Ba Na Hills', amount: '6.500.000 đ' }
+          {
+            code: 'ORD-2611-014',
+            createdAt: '16:45 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'Vé cáp treo Bà Nà - Người lớn',
+            unitPrice: 650000,
+            quantity: 5,
+            totalTicketPrice: 3250000,
+            insuranceQty: 5,
+            insurancePrice: 10000,
+            totalInsurancePrice: 50000,
+            sellingPrice: 646000,
+            totalDiscount: 20000,
+            totalPayment: 3280000,
+            profit: 260000,
+            site: 'Sun World Ba Na Hills',
+            amount: '3.280.000 đ'
+          },
+          {
+            code: 'ORD-2611-015',
+            createdAt: '16:50 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'Combo Cáp Đỉnh Vân Sơn & Chùa Hang',
+            unitPrice: 650000,
+            quantity: 4,
+            totalTicketPrice: 2600000,
+            insuranceQty: 4,
+            insurancePrice: 10000,
+            totalInsurancePrice: 40000,
+            sellingPrice: 640000,
+            totalDiscount: 40000,
+            totalPayment: 2600000,
+            profit: 220000,
+            site: 'Bà Đen Mountain',
+            amount: '2.600.000 đ'
+          },
+          {
+            code: 'ORD-2611-016',
+            createdAt: '16:55 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'Combo Dragon Park & Cáp Nữ Hoàng',
+            unitPrice: 720000,
+            quantity: 6,
+            totalTicketPrice: 4320000,
+            insuranceQty: 6,
+            insurancePrice: 10000,
+            totalInsurancePrice: 60000,
+            sellingPrice: 700000,
+            totalDiscount: 120000,
+            totalPayment: 4260000,
+            profit: 350000,
+            site: 'Sun World Hạ Long',
+            amount: '4.260.000 đ'
+          },
+          {
+            code: 'ORD-2611-017',
+            createdAt: '17:00 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'Vé Cáp Treo Fansipan Khứ Hồi',
+            unitPrice: 850000,
+            quantity: 6,
+            totalTicketPrice: 5100000,
+            insuranceQty: 6,
+            insurancePrice: 10000,
+            totalInsurancePrice: 60000,
+            sellingPrice: 830000,
+            totalDiscount: 120000,
+            totalPayment: 5040000,
+            profit: 420000,
+            site: 'Fansipan Legend',
+            amount: '5.040.000 đ'
+          },
+          {
+            code: 'ORD-2611-018',
+            createdAt: '17:05 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'Cáp Treo Hòn Thơm & Công Viên Nước',
+            unitPrice: 780000,
+            quantity: 5,
+            totalTicketPrice: 3900000,
+            insuranceQty: 5,
+            insurancePrice: 10000,
+            totalInsurancePrice: 50000,
+            sellingPrice: 760000,
+            totalDiscount: 100000,
+            totalPayment: 3850000,
+            profit: 320000,
+            site: 'Hòn Thơm Phú Quốc',
+            amount: '3.850.000 đ'
+          },
+          {
+            code: 'ORD-2611-019',
+            createdAt: '17:10 13/11/2026',
+            customer: 'Đại lý Việt Sun Travel',
+            ticketCategory: 'CB Cáp Treo & Buffet Trưa 4Seasons',
+            unitPrice: 950000,
+            quantity: 7,
+            totalTicketPrice: 6650000,
+            insuranceQty: 7,
+            insurancePrice: 10000,
+            totalInsurancePrice: 70000,
+            sellingPrice: 930000,
+            totalDiscount: 140000,
+            totalPayment: 6580000,
+            profit: 550000,
+            site: 'Sun World Ba Na Hills',
+            amount: '6.580.000 đ'
+          }
         ]
       }
     ];
@@ -734,18 +1068,85 @@
 
       const subTitle = document.getElementById('modalRelatedOrdersSubtitle');
       const tbody = document.getElementById('modalRelatedOrdersBody');
+      const countText = document.getElementById('modalRelatedOrdersCountText');
       const modal = document.getElementById('modalRelatedOrders');
 
-      if (subTitle) subTitle.innerText = `Mã hoá đơn: ${inv.id} (${inv.tenant})`;
-      if (tbody) {
-        tbody.innerHTML = inv.orders.map(o => `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="px-3 py-2.5 font-mono font-bold text-blue-700">${o.code}</td>
-            <td class="px-3 py-2.5 font-bold text-slate-800">${o.customer}</td>
-            <td class="px-3 py-2.5 text-slate-600">${o.site}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-slate-900">${o.amount}</td>
-          </tr>
-        `).join('');
+      if (subTitle) subTitle.innerText = `Mã hoá đơn: ${inv.id} (${inv.tenant}) • Ngày xuất: ${inv.createdAt}`;
+      if (countText) countText.innerText = `Tổng cộng: ${inv.orders ? inv.orders.length : 0} đơn hàng liên quan`;
+
+      const formatVnd = (val) => {
+        if (typeof formatMoney === 'function') return formatMoney(val) + ' đ';
+        return new Intl.NumberFormat('vi-VN').format(val || 0) + ' đ';
+      };
+
+      if (tbody && Array.isArray(inv.orders)) {
+        tbody.innerHTML = inv.orders.map(o => {
+          const unitPrice = o.unitPrice || 650000;
+          const qty = o.quantity || o.qty || 1;
+          const totalTicketPrice = o.totalTicketPrice != null ? o.totalTicketPrice : (unitPrice * qty);
+          const insuranceQty = o.insuranceQty != null ? o.insuranceQty : 0;
+          const insurancePrice = o.insurancePrice != null ? o.insurancePrice : 0;
+          const totalInsurancePrice = o.totalInsurancePrice != null ? o.totalInsurancePrice : (insuranceQty * insurancePrice);
+          const sellingPrice = o.sellingPrice != null ? o.sellingPrice : unitPrice;
+          const totalDiscount = o.totalDiscount != null ? o.totalDiscount : Math.max(0, (unitPrice - sellingPrice) * qty);
+          const totalPayment = o.totalPayment != null ? o.totalPayment : (totalTicketPrice + totalInsurancePrice - totalDiscount);
+          const profit = o.profit != null ? o.profit : Math.round(totalPayment * 0.08);
+
+          return `
+            <tr class="hover:bg-slate-50/90 transition-colors">
+              <!-- 1. Mã đơn hàng -->
+              <td class="px-3.5 py-3 font-mono font-bold whitespace-nowrap">
+                <a
+                  href="orders.html?orderId=${encodeURIComponent(o.code)}"
+                  title="Xem chi tiết đơn hàng ${o.code}"
+                  class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 hover:underline cursor-pointer group"
+                >
+                  <span class="group-hover:underline">${o.code}</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-blue-400 group-hover:text-blue-600 transition-colors"></i>
+                </a>
+              </td>
+
+              <!-- 2. Thời gian tạo -->
+              <td class="px-3.5 py-3 text-slate-600 whitespace-nowrap font-medium">${o.createdAt || '-'}</td>
+
+              <!-- 3. Khách hàng -->
+              <td class="px-3.5 py-3 font-semibold text-slate-800 whitespace-nowrap max-w-[220px] truncate" title="${o.customer || ''}">${o.customer || '-'}</td>
+
+              <!-- 4. Hạng mục vé -->
+              <td class="px-3.5 py-3 text-slate-700 whitespace-nowrap font-medium">${o.ticketCategory || '-'}</td>
+
+              <!-- 5. Đơn giá -->
+              <td class="px-3.5 py-3 text-right text-slate-700 whitespace-nowrap font-medium">${formatVnd(unitPrice)}</td>
+
+              <!-- 6. Số lượng -->
+              <td class="px-3.5 py-3 text-center font-bold text-slate-900 whitespace-nowrap">${qty}</td>
+
+              <!-- 7. Tổng tiền vé -->
+              <td class="px-3.5 py-3 text-right font-medium text-slate-800 whitespace-nowrap">${formatVnd(totalTicketPrice)}</td>
+
+              <!-- 8. Số lượng BH -->
+              <td class="px-3.5 py-3 text-center text-slate-700 whitespace-nowrap">${insuranceQty}</td>
+
+              <!-- 9. Giá tiền bảo hiểm -->
+              <td class="px-3.5 py-3 text-right text-slate-600 whitespace-nowrap">${formatVnd(insurancePrice)}</td>
+
+              <!-- 10. Tổng giá bảo hiểm -->
+              <td class="px-3.5 py-3 text-right text-slate-700 whitespace-nowrap">${formatVnd(totalInsurancePrice)}</td>
+
+              <!-- 11. Giá bán -->
+              <td class="px-3.5 py-3 text-right font-semibold text-slate-800 whitespace-nowrap">${formatVnd(sellingPrice)}</td>
+
+              <!-- 12. Tổng khuyến mãi (Đơn giá x Slg) -->
+              <td class="px-3.5 py-3 text-right text-amber-700 whitespace-nowrap font-medium">${formatVnd(totalDiscount)}</td>
+
+              <!-- 13. Tổng thanh toán -->
+              <td class="px-3.5 py-3 text-right font-extrabold text-slate-900 whitespace-nowrap">${formatVnd(totalPayment)}</td>
+
+              <!-- 14. Lợi nhuận -->
+              <td class="px-3.5 py-3 text-right font-bold text-emerald-600 whitespace-nowrap">+${formatVnd(profit)}</td>
+            </tr>
+          `;
+        }).join('');
       }
 
       if (modal) {
