@@ -838,12 +838,8 @@ function activateConfiguredPackageInOrderDrawer(pkg, autoOpenMobile = true) {
     applyGlobalDiscountRateToOrderItem(pkg, state, bookingSessionDiscountRate);
   }
 
-  // Thu gọn các gói vé trước đó, chỉ mở gói mới nhất
-  Object.keys(selectedOrderTickets).forEach(k => {
-    if (selectedOrderTickets[k] && k != pkg.id) {
-      selectedOrderTickets[k].isExpanded = false;
-    }
-  });
+  // Chỉ giữ duy nhất gói vé đang chọn trong Tóm tắt đơn đặt vé (reset gói cũ, không gộp 2 nhóm/thị trường khác nhau)
+  selectedOrderTickets = {};
   state.isExpanded = true;
   selectedOrderTickets[pkg.id] = state;
 
@@ -853,9 +849,13 @@ function activateConfiguredPackageInOrderDrawer(pkg, autoOpenMobile = true) {
 }
 
 function selectMarketRegionTab(marketId) {
+  if (activeMarketTab === marketId) return;
   activeMarketTab = marketId;
+  packageConfigStates = {};
+  selectedOrderTickets = {};
+  drawerDiningSwitcherOpen = {};
+
   const resolved = getActiveFilteredPackage();
-  if (resolved && !resolved.notFoundBySearch) packageConfigStates[resolved.id] = null;
 
   renderPackageFilterTabs();
   renderDirectPackageConfigPanel();
@@ -1195,7 +1195,7 @@ function applyDirectPackageTierQtyChange(pkgId, type, targetQty) {
   }
   if (num > 50) num = 50;
   state[getTierQtyKey(type)] = num;
-  if (getPackageTotalQty(state) > 0) selectedOrderTickets[pkgId] = state;
+  if (getPackageTotalQty(state) > 0) selectedOrderTickets = { [pkgId]: state };
   else delete selectedOrderTickets[pkgId];
   syncDiningCardPanels();
   renderOrderTicketsAccordions();
@@ -1357,11 +1357,9 @@ function switchDrawerPackageServiceGroup(oldPkgId, newGroupId) {
     applyGlobalDiscountRateToOrderItem(candidate, newState, bookingSessionDiscountRate);
   }
 
-  delete selectedOrderTickets[oldPkgId];
-  selectedOrderTickets[candidate.id] = newState;
+  selectedOrderTickets = { [candidate.id]: newState };
 
-  drawerDiningSwitcherOpen[candidate.id] = true;
-  delete drawerDiningSwitcherOpen[oldPkgId];
+  drawerDiningSwitcherOpen = { [candidate.id]: true };
 
   activeServiceTab = candidate.serviceGroup;
   activeMarketTab = candidate.marketId;
@@ -1401,11 +1399,9 @@ function switchDrawerPackageMarket(oldPkgId, newMarketId) {
     applyGlobalDiscountRateToOrderItem(candidate, newState, bookingSessionDiscountRate);
   }
 
-  delete selectedOrderTickets[oldPkgId];
-  selectedOrderTickets[candidate.id] = newState;
+  selectedOrderTickets = { [candidate.id]: newState };
 
-  drawerDiningSwitcherOpen[candidate.id] = true;
-  delete drawerDiningSwitcherOpen[oldPkgId];
+  drawerDiningSwitcherOpen = { [candidate.id]: true };
 
   activeMarketTab = candidate.marketId;
   renderPackageFilterTabs();
@@ -2399,7 +2395,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (matchedPkg) {
       activeServiceTab = matchedPkg.serviceGroup;
       activeMarketTab = matchedPkg.marketId;
-      selectedOrderTickets = ctx.selectedOrderTickets;
+      selectedOrderTickets = { [firstId]: ctx.selectedOrderTickets[firstId] };
       packageConfigStates[firstId] = selectedOrderTickets[firstId];
       renderPackageFilterTabs();
       renderDirectPackageConfigPanel();
